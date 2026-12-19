@@ -1,9 +1,110 @@
+    /* ============================================================
+       听见彼此 · 全局样式
+       风格：暖桃色品牌 + 薄荷青极光背景 + 毛玻璃卡片
+       ============================================================ */
+
     body {
-      background-color: #FFF9F7;
+      background-color: #F7F6F1;
       color: #3E2C27;
       font-family: 'Noto Sans SC', sans-serif;
       transition: font-size 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      position: relative;
     }
+
+    /* ---------- 极光背景光晕 ---------- */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(58% 52% at 12% 8%, rgba(150,214,198,.42), transparent 70%),
+        radial-gradient(52% 48% at 88% 18%, rgba(255,206,160,.40), transparent 70%),
+        radial-gradient(60% 55% at 62% 100%, rgba(178,208,238,.38), transparent 70%);
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(48px);
+      will-change: transform;
+      transition: transform .1s linear;
+    }
+    .blob-a {
+      width: 46vw; height: 46vw; max-width: 620px; max-height: 620px;
+      background: linear-gradient(135deg, #6FC5E8, #8FD3C6);
+      top: -14%; left: -8%; opacity: .45;
+    }
+    .blob-b {
+      width: 44vw; height: 44vw; max-width: 600px; max-height: 600px;
+      background: linear-gradient(135deg, #F8B88C, #E8705A);
+      bottom: -18%; right: -8%; opacity: .40;
+    }
+    .blob-c {
+      width: 40vw; height: 40vw; max-width: 520px; max-height: 520px;
+      background: linear-gradient(135deg, #A9C8E8, #C4B5E8);
+      top: 32%; left: 42%; opacity: .28;
+    }
+
+    /* ---------- 毛玻璃卡片（精准命中主卡片，不动表单/按钮） ---------- */
+    [class*="bg-white"][class*="rounded-2xl"][class*="border-peach-200"],
+    [class*="bg-white"][class*="rounded-3xl"][class*="border-peach-200"] {
+      background-color: rgba(255, 255, 255, 0.15) !important;
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.55) !important;
+      box-shadow: 0 12px 34px rgba(60, 44, 39, 0.07);
+      transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .3s ease;
+    }
+
+    /* 卡片悬浮与点击回弹（排除交互控件） */
+    [class*="rounded-2xl"][class*="border-peach-200"]:not(button):not(input):not(a),
+    [class*="rounded-3xl"][class*="border-peach-200"]:not(button):not(input):not(a) {
+      cursor: default;
+    }
+    @keyframes cardPop {
+      0%   { transform: scale(1); }
+      45%  { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+    .card-pop { animation: cardPop .35s cubic-bezier(.16,1,.3,1); }
+
+    /* 点击涟漪 */
+    @keyframes ripple {
+      from { transform: scale(0); opacity: .5; }
+      to   { transform: scale(2.6); opacity: 0; }
+    }
+    .ripple-dot {
+      position: absolute; width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.7), transparent 70%);
+      pointer-events: none; transform: scale(0);
+      animation: ripple .6s ease-out forwards; margin: -90px 0 0 -90px; z-index: 5;
+    }
+
+    /* ---------- 主按钮渐变 + 光泽扫过 ---------- */
+    .bg-peach-500 {
+      background-image: linear-gradient(100deg, #F0A07E, #E8705A);
+    }
+    .btn-shine { position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+    .btn-shine::after {
+      content: ''; position: absolute; top: 0; left: -75%; width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+      transform: skewX(-20deg); pointer-events: none;
+    }
+    .btn-shine:hover::after { animation: shine .7s ease; }
+    @keyframes shine { to { left: 130%; } }
+
+    /* ---------- 渐变文字 ---------- */
+    .text-gradient {
+      background: linear-gradient(95deg, #4FA3C4, #7CC0B4 40%, #E8896B);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* ---------- 入场动画 ---------- */
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
 
     /* 大字号无障碍辅助模式 */
     html.large-text {
@@ -15,15 +116,29 @@
       background-color: #FFFFFF !important;
       color: #000000 !important;
     }
+    body.high-contrast .aurora-layer { display: none !important; }
     body.high-contrast .bg-peach-50,
     body.high-contrast .bg-peach-100,
     body.high-contrast .bg-white {
       background-color: #FFFFFF !important;
       border: 2px solid #000000 !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background-image: none !important;
+    }
+    /* 高对比度下覆盖玻璃卡片选择器 */
+    body.high-contrast [class*="bg-white"][class*="rounded-2xl"][class*="border-peach-200"],
+    body.high-contrast [class*="bg-white"][class*="rounded-3xl"][class*="border-peach-200"] {
+      background-color: #FFFFFF !important;
+      border: 2px solid #000000 !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      box-shadow: none !important;
     }
     body.high-contrast .bg-peach-300,
     body.high-contrast .bg-peach-500 {
       background-color: #000000 !important;
+      background-image: none !important;
       color: #FFD700 !important;
     }
     body.high-contrast .text-cocoa-700,
@@ -32,6 +147,7 @@
     body.high-contrast .text-peach-600 {
       color: #000000 !important;
     }
+    body.high-contrast .aurora-blob { display: none !important; }
 
     /* 导航下拉菜单过渡 */
     .nav-dropdown {
@@ -47,7 +163,7 @@
       transform: translateY(0);
     }
 
-    /* 柔和背景波点纹理（呼应草图背景） */
+    /* 柔和背景波点纹理（保留类名，供局部装饰使用） */
     .bg-dot-pattern {
       background-image: radial-gradient(#F3CFC1 1.2px, transparent 1.2px);
       background-size: 22px 22px;
@@ -81,13 +197,19 @@
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #FFF9F7;
+      background: #F7F6F1;
     }
     ::-webkit-scrollbar-thumb {
-      background: #F8B49B;
+      background: #F2A07E;
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #E87A5D;
+      background: #E8705A;
     }
-  
+
+    /* ---------- 减少动态偏好：关闭全部装饰动画 ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-blob { transition: none !important; }
+      .card-pop, .ripple-dot, .btn-shine::after { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+    }

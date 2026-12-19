@@ -17,27 +17,42 @@
         extend: {
           colors: {
             peach: {
-              50: '#FFF9F7',
+              50: '#F7F6F1',
               100: '#FFEDE6',
               200: '#FAD4C5',
               300: '#F8B49B',
-              400: '#F29472',
-              500: '#E87A5D',
-              600: '#D45D3F',
+              400: '#F2A07E',
+              500: '#E8896B',
+              600: '#E8705A',
               700: '#B0462C',
             },
             cocoa: {
               700: '#5C453E',
               800: '#4A3630',
               900: '#3E2C27',
+            },
+            mint: {
+              200: '#CDEAE0',
+              300: '#96D6C6',
+              400: '#6FC5E8',
+            },
+            mist: {
+              200: '#C4B5E8',
+              300: '#A9C8E8',
             }
           },
           fontFamily: {
             sans: ['"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
           },
+          borderRadius: {
+            'xl': '0.9rem',
+            '2xl': '1.35rem',
+            '3xl': '1.75rem',
+          },
           boxShadow: {
-            'warm': '0 10px 30px -5px rgba(232, 122, 93, 0.14)',
-            'warm-lg': '0 20px 40px -10px rgba(232, 122, 93, 0.22)',
+            'warm': '0 12px 34px rgba(60, 44, 39, 0.07)',
+            'warm-lg': '0 22px 50px rgba(60, 44, 39, 0.12)',
+            'glass': '0 16px 44px rgba(60, 44, 39, 0.10)',
           }
         }
       }
@@ -47,7 +62,14 @@
     <link rel="stylesheet" href="css/styles.css" />
 
 </head>
-<body class="bg-dot-pattern min-h-screen flex flex-col selection:bg-peach-300 selection:text-cocoa-900">
+<body class="ui-aurora min-h-screen flex flex-col selection:bg-peach-300 selection:text-cocoa-900">
+
+  <!-- 极光背景光晕（随鼠标移动） -->
+  <div class="aurora-layer" aria-hidden="true">
+    <span class="aurora-blob blob-a"></span>
+    <span class="aurora-blob blob-b"></span>
+    <span class="aurora-blob blob-c"></span>
+  </div>
 
   <!-- 全局轻提示 Toast 容器 -->
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -886,6 +908,7 @@
   <script src="js/data.js"></script>
   <!-- 页面逻辑 -->
   <script src="js/app.js"></script>
+  <script src="js/ui-effects.js"></script>
 
 </body>
 </html>
