@@ -158,6 +158,18 @@
       font-size: 18px;
     }
 
+    /* ---------- 无障碍：键盘焦点可见（仅键盘导航时出现，不改变鼠标视觉） ---------- */
+    :focus-visible {
+      outline: 3px solid #F6A868;
+      outline-offset: 3px;
+    }
+    /* 覆盖 Tailwind 的 focus:outline-none，保证键盘用户始终看得到焦点位置 */
+    input:focus-visible, textarea:focus-visible, select:focus-visible,
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid #F6A868 !important;
+      outline-offset: 3px !important;
+    }
+
     /* 导航下拉菜单过渡 */
     .nav-dropdown {
       opacity: 0;

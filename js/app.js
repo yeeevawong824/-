@@ -657,13 +657,13 @@
           <p class="text-sm text-cocoa-700 line-clamp-2 leading-relaxed">${post.content}</p>
           ${(post.image_urls && post.image_urls.length) ? `
           <div class="flex flex-wrap gap-2 pt-1">
-            ${post.image_urls.slice(0, 3).map(u => `<img src="${u}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />`).join('')}
+            ${post.image_urls.slice(0, 3).map((u, imgIdx) => `<img src="${u}" alt="帖子配图 ${imgIdx + 1}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />`).join('')}
           </div>` : ''}
           <div class="flex items-center justify-between pt-2 border-t border-peach-100 text-xs font-bold text-peach-700">
             <span><i class="fa-regular fa-comment-dots mr-1.5"></i>点击进入叠楼交流（共 ${post.replies.length} 条回复）</span>
             <span class="flex items-center gap-3">
               ${isMyPost(post.id) ? `<button onclick="event.stopPropagation(); deletePostById(${post.id})" class="text-rose-600 hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>删除</button>` : ''}
-              <span>查看详情 →</span>
+              <span>查看帖子详情与全部回复 →</span>
             </span>
           </div>
         </div>
@@ -703,7 +703,7 @@
           <p class="text-sm sm:text-base text-cocoa-800 leading-relaxed bg-peach-50/50 p-4 rounded-2xl border border-peach-100">${post.content}</p>
           ${(post.image_urls && post.image_urls.length) ? `
           <div class="flex flex-wrap gap-2">
-            ${post.image_urls.map(u => `<a href="${u}" target="_blank" rel="noopener noreferrer"><img src="${u}" class="w-24 h-24 object-cover rounded-xl border border-peach-200 hover:opacity-80 transition" /></a>`).join('')}
+            ${post.image_urls.map((u, imgIdx) => `<a href="${u}" target="_blank" rel="noopener noreferrer" aria-label="放大查看帖子配图 ${imgIdx + 1}"><img src="${u}" alt="帖子配图 ${imgIdx + 1}" class="w-24 h-24 object-cover rounded-xl border border-peach-200 hover:opacity-80 transition" /></a>`).join('')}
           </div>` : ''}
           ${isMyPost(post.id) ? `<div class="flex justify-end"><button onclick="deletePostById(${post.id})" class="text-xs text-rose-600 font-bold hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>删除这条帖子</button></div>` : ''}
 
@@ -794,7 +794,7 @@
       if (!box) return;
       box.innerHTML = files.map((f, i) => `
         <div class="relative">
-          <img src="${URL.createObjectURL(f)}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
+          <img src="${URL.createObjectURL(f)}" alt="待发布图片预览" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
           <button type="button" onclick="removePostImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cocoa-900 text-white text-[10px] flex items-center justify-center">×</button>
         </div>
       `).join('');
@@ -808,7 +808,7 @@
       if (box) {
         box.innerHTML = pendingPostImages.map((f, i) => `
           <div class="relative">
-            <img src="${URL.createObjectURL(f)}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
+            <img src="${URL.createObjectURL(f)}" alt="待发布图片预览" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
             <button type="button" onclick="removePostImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cocoa-900 text-white text-[10px] flex items-center justify-center">×</button>
           </div>
         `).join('');
