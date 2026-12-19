@@ -238,9 +238,6 @@
     .hero-cta-secondary:hover { background: #FFF4E9 !important; }
     .hero-cta-secondary i { color: #E5832C !important; }
 
-    /* 头图插画：白底融入弥散背景，避免白色方块 */
-    .hero-illustration-img { mix-blend-mode: multiply; }
-
     /* ---------- 减少动态偏好：关闭全部装饰动画 ---------- */
     @media (prefers-reduced-motion: reduce) {
       .card-pop, .ripple-dot, .btn-shine::after { animation: none !important; }
