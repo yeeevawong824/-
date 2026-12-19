@@ -5,10 +5,39 @@
        无障碍：保留大字模式；已移除高对比模式
        ============================================================ */
 
+    /* ---------- 思源黑体（Source Han Sans SC）本地字体 ----------
+       简体中文子集，本地托管，不依赖 Google Fonts（国内常加载失败退回系统字体）。
+       常规 400 用于正文，粗体 700/900 用于标题；500/600 用于次级强调。 */
+    @font-face {
+      font-family: 'Source Han Sans SC';
+      src: url('../assets/fonts/SourceHanSansSC-400.woff2') format('woff2');
+      font-weight: 400; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Han Sans SC';
+      src: url('../assets/fonts/SourceHanSansSC-500.woff2') format('woff2');
+      font-weight: 500; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Han Sans SC';
+      src: url('../assets/fonts/SourceHanSansSC-600.woff2') format('woff2');
+      font-weight: 600; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Han Sans SC';
+      src: url('../assets/fonts/SourceHanSansSC-700.woff2') format('woff2');
+      font-weight: 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: 'Source Han Sans SC';
+      src: url('../assets/fonts/SourceHanSansSC-900.woff2') format('woff2');
+      font-weight: 900; font-style: normal; font-display: swap;
+    }
+
     body {
       background-color: #FDFBF8;
       color: #1B2A3C;
-      font-family: 'Noto Sans SC', 'Inter', sans-serif;
+      font-family: 'Source Han Sans SC', 'Noto Sans SC', 'Inter', sans-serif;
       line-height: 1.7;
       transition: font-size 0.2s ease, background-color 0.2s ease, color 0.2s ease;
     }

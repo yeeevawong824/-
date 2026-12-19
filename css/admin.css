@@ -1,7 +1,28 @@
+/* 思源黑体（Source Han Sans SC）本地字体，与主站统一 */
+@font-face {
+  font-family: 'Source Han Sans SC';
+  src: url('../assets/fonts/SourceHanSansSC-400.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Source Han Sans SC';
+  src: url('../assets/fonts/SourceHanSansSC-500.woff2') format('woff2');
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Source Han Sans SC';
+  src: url('../assets/fonts/SourceHanSansSC-700.woff2') format('woff2');
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Source Han Sans SC';
+  src: url('../assets/fonts/SourceHanSansSC-900.woff2') format('woff2');
+  font-weight: 900; font-style: normal; font-display: swap;
+}
 * { box-sizing: border-box; }
 body {
     margin: 0;
-  font-family: -apple-system, "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-family: 'Source Han Sans SC', 'Noto Sans SC', -apple-system, "Microsoft YaHei", "Segoe UI", sans-serif;
   background: #FDFBF8;
   color: #1B2733;
   font-size: 14px;

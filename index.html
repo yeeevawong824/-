@@ -8,8 +8,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome 图标库 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- Google Fonts Noto Sans SC -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <!-- 思源黑体（Source Han Sans SC）本地字体：常规预加载，粗体按需加载 -->
+  <link rel="preload" href="assets/fonts/SourceHanSansSC-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/SourceHanSansSC-700.woff2" as="font" type="font/woff2" crossorigin />
 
   <script>
     tailwind.config = {
@@ -55,7 +56,7 @@
             }
           },
           fontFamily: {
-            sans: ['"Noto Sans SC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"Source Han Sans SC"', '"Noto Sans SC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           borderRadius: {
             'xl': '0.6rem',
