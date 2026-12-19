@@ -238,6 +238,9 @@
     .hero-cta-secondary:hover { background: #FFF4E9 !important; }
     .hero-cta-secondary i { color: #E5832C !important; }
 
+    /* 头图插画：放大填满右栏，裁掉四周透明留白 */
+    .hero-illustration-img { transform: scale(1.28); }
+
     /* ---------- 减少动态偏好：关闭全部装饰动画 ---------- */
     @media (prefers-reduced-motion: reduce) {
       .card-pop, .ripple-dot, .btn-shine::after { animation: none !important; }
