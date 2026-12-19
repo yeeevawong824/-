@@ -43,6 +43,8 @@ create table if not exists public.forum_posts (
   avatar text not null default '我',
   title text not null,
   content text not null,
+  image_urls text[] not null default '{}',
+  owner_token text,
   status text not null default '正常',
   created_at timestamptz not null default now()
 );

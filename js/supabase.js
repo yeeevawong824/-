@@ -46,8 +46,45 @@ window.TJDB = (function () {
   function submitActivity(title, time, location, summary) {
     return insertRow('activities', { title, activity_time: time, location, summary });
   }
-  function submitPost(topic, author, avatar, title, content) {
-    return insertRow('forum_posts', { topic, author, avatar, title, content });
+  function submitPost(topic, author, avatar, title, content, imageUrls, ownerToken) {
+    return insertRow('forum_posts', {
+      topic, author, avatar, title, content,
+      image_urls: imageUrls || [],
+      owner_token: ownerToken || null
+    });
+  }
+
+  // ---------- 帖子配图：上传到 Storage，返回公开 URL ----------
+  async function uploadPostImage(file, ownerToken) {
+    if (!isConfigured()) return { ok: false, error: '数据库未配置' };
+    const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'jpg';
+    const unique = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    const path = `posts/${ownerToken}/${unique}.${ext}`;
+    const { error } = await client.storage
+      .from('post-images')
+      .upload(path, file, { cacheControl: '3600', upsert: false });
+    if (error) {
+      console.error('[TJDB] upload image failed:', error);
+      return { ok: false, error: errMsg(error) };
+    }
+    const { data } = client.storage.from('post-images').getPublicUrl(path);
+    return { ok: true, url: data.publicUrl, path };
+  }
+
+  // ---------- 作者删帖：凭 owner_token 校验，服务端同时清理图片 ----------
+  async function deletePost(postId, ownerToken) {
+    if (!isConfigured()) return { ok: false, error: '数据库未配置' };
+    const { data, error } = await client.rpc('delete_post_secure', {
+      p_post_id: postId,
+      p_owner_token: ownerToken
+    });
+    if (error) {
+      console.error('[TJDB] delete post failed:', error);
+      return { ok: false, error: errMsg(error) };
+    }
+    return data === true
+      ? { ok: true }
+      : { ok: false, error: '只有发帖人本人可以删除这条帖子' };
   }
   function submitReply(postId, floor, author, content, quote) {
     // 纯前端演示帖（id 为时间戳，非数据库真实 id）不做持久化
@@ -68,7 +105,7 @@ window.TJDB = (function () {
     if (!isConfigured()) return { ok: false, activities: [], posts: [], replies: [] };
     const [a, p, r] = await Promise.all([
       client.from('activities').select('*').order('created_at', { ascending: false }),
-      client.from('forum_posts').select('*').order('created_at', { ascending: false }),
+      client.from('forum_posts').select('id,topic,author,avatar,title,content,image_urls,created_at').order('created_at', { ascending: false }),
       client.from('forum_replies').select('*').order('created_at', { ascending: true })
     ]);
     if (a.error || p.error || r.error) {
@@ -130,6 +167,7 @@ window.TJDB = (function () {
   return {
     isConfigured, client, TABLES,
     submitContact, submitSignup, submitActivity, submitPost, submitReply, submitVolunteer, submitJob,
+    uploadPostImage, deletePost,
     loadPublicData,
     signIn, signOut, getSession,
     readTable, updateStatus, deleteRow

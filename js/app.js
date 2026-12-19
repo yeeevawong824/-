@@ -58,6 +58,34 @@
       return XIAOER_AVATAR_COLORS[h % XIAOER_AVATAR_COLORS.length];
     }
 
+    // 删帖凭证：每个浏览器一把随机私钥，随帖子存库；只在本地保存，不对外暴露
+    const OWNER_TOKEN_KEY = 'tj_owner_token';
+    const MY_POSTS_KEY = 'tj_my_posts';
+    function getOwnerToken() {
+      let token = null;
+      try { token = localStorage.getItem(OWNER_TOKEN_KEY); } catch (e) {}
+      if (!token) {
+        token = 'own-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+        try { localStorage.setItem(OWNER_TOKEN_KEY, token); } catch (e) {}
+      }
+      return token;
+    }
+    function getMyPostIds() {
+      try { return JSON.parse(localStorage.getItem(MY_POSTS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function rememberMyPost(id) {
+      const ids = getMyPostIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        try { localStorage.setItem(MY_POSTS_KEY, JSON.stringify(ids)); } catch (e) {}
+      }
+    }
+    function forgetMyPost(id) {
+      const ids = getMyPostIds().filter(x => x !== id);
+      try { localStorage.setItem(MY_POSTS_KEY, JSON.stringify(ids)); } catch (e) {}
+    }
+    function isMyPost(id) { return getMyPostIds().includes(id); }
+
     let isRecognizing = false;
     let recognition = null;
     let signCameraStream = null;
@@ -109,6 +137,7 @@
           time: formatDbTime(row.created_at),
           title: row.title,
           content: row.content,
+          image_urls: row.image_urls || [],
           replies: []
         });
       });
@@ -626,9 +655,16 @@
           </div>
           <h3 class="text-lg sm:text-xl font-black text-cocoa-900 hover:text-peach-600 transition">${post.title}</h3>
           <p class="text-sm text-cocoa-700 line-clamp-2 leading-relaxed">${post.content}</p>
+          ${(post.image_urls && post.image_urls.length) ? `
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${post.image_urls.slice(0, 3).map(u => `<img src="${u}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />`).join('')}
+          </div>` : ''}
           <div class="flex items-center justify-between pt-2 border-t border-peach-100 text-xs font-bold text-peach-700">
             <span><i class="fa-regular fa-comment-dots mr-1.5"></i>点击进入叠楼交流（共 ${post.replies.length} 条回复）</span>
-            <span>查看详情 →</span>
+            <span class="flex items-center gap-3">
+              ${isMyPost(post.id) ? `<button onclick="event.stopPropagation(); deletePostById(${post.id})" class="text-rose-600 hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>删除</button>` : ''}
+              <span>查看详情 →</span>
+            </span>
           </div>
         </div>
       `).join('');
@@ -665,6 +701,11 @@
           </div>
           <h2 class="text-xl sm:text-2xl font-black text-cocoa-900">${post.title}</h2>
           <p class="text-sm sm:text-base text-cocoa-800 leading-relaxed bg-peach-50/50 p-4 rounded-2xl border border-peach-100">${post.content}</p>
+          ${(post.image_urls && post.image_urls.length) ? `
+          <div class="flex flex-wrap gap-2">
+            ${post.image_urls.map(u => `<a href="${u}" target="_blank" rel="noopener noreferrer"><img src="${u}" class="w-24 h-24 object-cover rounded-xl border border-peach-200 hover:opacity-80 transition" /></a>`).join('')}
+          </div>` : ''}
+          ${isMyPost(post.id) ? `<div class="flex justify-end"><button onclick="deletePostById(${post.id})" class="text-xs text-rose-600 font-bold hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>删除这条帖子</button></div>` : ''}
 
           <div class="space-y-3 pt-2">
             <h3 class="font-black text-cocoa-900 text-sm">全部叠楼评论（${post.replies.length}）</h3>
@@ -740,8 +781,43 @@
       }
     }
 
+    let pendingPostImages = [];
+
+    function handlePostImageSelect(e) {
+      const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+      if (files.length > 3) {
+        showToast('最多选择 3 张图片');
+        files.splice(3);
+      }
+      pendingPostImages = files;
+      const box = document.getElementById('post-image-preview');
+      if (!box) return;
+      box.innerHTML = files.map((f, i) => `
+        <div class="relative">
+          <img src="${URL.createObjectURL(f)}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
+          <button type="button" onclick="removePostImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cocoa-900 text-white text-[10px] flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
+    function removePostImage(idx) {
+      pendingPostImages.splice(idx, 1);
+      const input = document.getElementById('new-post-images');
+      if (input) input.value = '';
+      const box = document.getElementById('post-image-preview');
+      if (box) {
+        box.innerHTML = pendingPostImages.map((f, i) => `
+          <div class="relative">
+            <img src="${URL.createObjectURL(f)}" class="w-20 h-20 object-cover rounded-xl border border-peach-200" />
+            <button type="button" onclick="removePostImage(${i})" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-cocoa-900 text-white text-[10px] flex items-center justify-center">×</button>
+          </div>
+        `).join('');
+      }
+    }
+
     function openNewPostModal() {
       const my = getMyIdentity();
+      pendingPostImages = [];
       openModal(`
         <form onsubmit="submitNewPost(event)" class="space-y-4">
           <div class="flex items-center justify-between gap-3 bg-peach-50 border border-peach-200 rounded-2xl px-4 py-3">
@@ -772,37 +848,92 @@
             <label class="block text-xs font-bold text-cocoa-900 mb-1">正文内容</label>
             <textarea id="new-post-content" rows="4" required placeholder="分享你的生活日常、求职心得或助听体验..." class="w-full px-4 py-2.5 rounded-xl bg-peach-50 border border-peach-200 text-sm resize-none"></textarea>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-sm">
+          <div>
+            <label class="block text-xs font-bold text-cocoa-900 mb-1">添加图片（可选，最多 3 张，每张 ≤ 5MB）</label>
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-peach-50 border border-peach-200 text-sm font-bold text-peach-700 cursor-pointer hover:bg-peach-100 transition">
+              <i class="fa-solid fa-image"></i><span>选择图片</span>
+              <input type="file" id="new-post-images" accept="image/*" multiple class="hidden" />
+            </label>
+            <div id="post-image-preview" class="flex flex-wrap gap-2 mt-2"></div>
+          </div>
+          <button type="submit" id="new-post-submit-btn" class="w-full py-3 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-sm">
             立即发布帖子
           </button>
         </form>
       `);
+      const input = document.getElementById('new-post-images');
+      if (input) input.addEventListener('change', handlePostImageSelect);
     }
 
     async function submitNewPost(e) {
       e.preventDefault();
+      const submitBtn = document.getElementById('new-post-submit-btn');
       const topic = document.getElementById('new-post-topic').value;
       const title = document.getElementById('new-post-title').value.trim();
       const content = document.getElementById('new-post-content').value.trim();
       const my = getMyIdentity();
-      const res = await TJDB.submitPost(topic, my.name, my.avatar, title, content);
+      const ownerToken = getOwnerToken();
+
+      // 先上传选中的图片，拿到公开 URL 后再写帖子记录
+      let imageUrls = [];
+      try {
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '正在上传图片并发布...'; }
+        for (const file of pendingPostImages) {
+          if (file.size > 5 * 1024 * 1024) {
+            showToast(`图片「${file.name}」超过 5MB，请换一张小一点的`);
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '立即发布帖子'; }
+            return;
+          }
+          const up = await TJDB.uploadPostImage(file, ownerToken);
+          if (!up.ok) {
+            showToast('图片上传失败：' + up.error);
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '立即发布帖子'; }
+            return;
+          }
+          imageUrls.push(up.url);
+        }
+      } catch (err) {
+        showToast('图片上传出现异常：' + (err.message || err));
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '立即发布帖子'; }
+        return;
+      }
+
+      const res = await TJDB.submitPost(topic, my.name, my.avatar, title, content, imageUrls, ownerToken);
       closeModal();
       if (!res.ok) {
         showToast('发帖失败：' + res.error + '（若未配置数据库，请检查 js/config.js）');
         return;
       }
+      const newId = res.data?.[0]?.id || Date.now();
+      rememberMyPost(newId);
       FORUM_POSTS.unshift({
-        id: res.data?.[0]?.id || Date.now(),
+        id: newId,
         topic,
         author: my.name,
         avatar: my.avatar,
         time: '刚刚',
         title,
         content,
+        image_urls: imageUrls,
         replies: []
       });
       filterForumTopic('全部');
       showToast('新帖子已发布到社群小组！', 'success');
+    }
+
+    async function deletePostById(postId) {
+      if (!confirm('确定删除这条帖子吗？删除后无法恢复。')) return;
+      const res = await TJDB.deletePost(postId, getOwnerToken());
+      if (!res.ok) {
+        showToast('删除失败：' + res.error);
+        return;
+      }
+      forgetMyPost(postId);
+      const idx = FORUM_POSTS.findIndex(p => p.id === postId);
+      if (idx > -1) FORUM_POSTS.splice(idx, 1);
+      closeModal();
+      renderForumPosts();
+      showToast('帖子已删除', 'success');
     }
 
     // ==================== 4. 听障服务逻辑 ====================
