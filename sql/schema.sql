@@ -1,6 +1,8 @@
 -- ============================================================
 -- 听见彼此 · 听障帮扶平台 - Supabase 数据库表结构
 -- 使用方法：登录 Supabase 控制台 → 左侧 SQL Editor → 粘贴本文件全部内容 → 点击 Run
+-- ⚠️ 本脚本仅用于【首次建表】，表和策略已存在时不要运行！
+-- ⚠️ 新增功能（帖子配图 / 作者自助删帖）请运行 add_post_images_and_delete.sql
 -- ============================================================
 
 -- ---------- 1. 联系留言 ----------
@@ -110,6 +112,36 @@ alter table public.forum_posts            enable row level security;
 alter table public.forum_replies          enable row level security;
 alter table public.volunteer_applications enable row level security;
 alter table public.job_applications       enable row level security;
+
+-- 先删后建，保证本脚本可重复执行不报错
+drop policy if exists "anon_insert_contact"       on public.contact_messages;
+drop policy if exists "anon_insert_signup"        on public.activity_signups;
+drop policy if exists "anon_insert_activity"      on public.activities;
+drop policy if exists "anon_insert_post"          on public.forum_posts;
+drop policy if exists "anon_insert_reply"         on public.forum_replies;
+drop policy if exists "anon_insert_volunteer"     on public.volunteer_applications;
+drop policy if exists "anon_insert_job"           on public.job_applications;
+drop policy if exists "auth_read_contact"         on public.contact_messages;
+drop policy if exists "auth_update_contact"       on public.contact_messages;
+drop policy if exists "auth_delete_contact"       on public.contact_messages;
+drop policy if exists "auth_read_signup"          on public.activity_signups;
+drop policy if exists "auth_update_signup"        on public.activity_signups;
+drop policy if exists "auth_delete_signup"        on public.activity_signups;
+drop policy if exists "auth_read_volunteer"       on public.volunteer_applications;
+drop policy if exists "auth_update_volunteer"     on public.volunteer_applications;
+drop policy if exists "auth_delete_volunteer"     on public.volunteer_applications;
+drop policy if exists "auth_read_job"             on public.job_applications;
+drop policy if exists "auth_update_job"           on public.job_applications;
+drop policy if exists "auth_delete_job"           on public.job_applications;
+drop policy if exists "anon_read_activity"        on public.activities;
+drop policy if exists "anon_read_post"            on public.forum_posts;
+drop policy if exists "anon_read_reply"           on public.forum_replies;
+drop policy if exists "auth_update_activity"      on public.activities;
+drop policy if exists "auth_delete_activity"      on public.activities;
+drop policy if exists "auth_update_post"          on public.forum_posts;
+drop policy if exists "auth_delete_post"          on public.forum_posts;
+drop policy if exists "auth_update_reply"         on public.forum_replies;
+drop policy if exists "auth_delete_reply"         on public.forum_replies;
 
 -- 允许访客插入（提交信息）
 create policy "anon_insert_contact"       on public.contact_messages       for insert to anon with check (true);
