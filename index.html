@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>听见彼此 · 听障群体一站式无障碍帮扶平台</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome 图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts Noto Sans SC -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            peach: {
+              50: '#FFF9F7',
+              100: '#FFEDE6',
+              200: '#FAD4C5',
+              300: '#F8B49B',
+              400: '#F29472',
+              500: '#E87A5D',
+              600: '#D45D3F',
+              700: '#B0462C',
+            },
+            cocoa: {
+              700: '#5C453E',
+              800: '#4A3630',
+              900: '#3E2C27',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'warm': '0 10px 30px -5px rgba(232, 122, 93, 0.14)',
+            'warm-lg': '0 20px 40px -10px rgba(232, 122, 93, 0.22)',
+          }
+        }
+      }
+    }
+  </script>
+
+    <link rel="stylesheet" href="css/styles.css" />
+
+</head>
+<body class="bg-dot-pattern min-h-screen flex flex-col selection:bg-peach-300 selection:text-cocoa-900">
+
+  <!-- 全局轻提示 Toast 容器 -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 顶部全局导航栏（严格还原草图五栏结构 + 二级下拉菜单 + 无障碍辅助） -->
+  <header class="sticky top-0 z-40 bg-peach-300/95 backdrop-blur-md border-b border-peach-400/40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- 品牌 Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-white flex items-center justify-center text-peach-600 shadow-sm group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-hands-asl-interpreting text-xl"></i>
+          </div>
+          <div>
+            <span class="block font-black text-lg md:text-xl tracking-tight text-cocoa-900 leading-none">听见彼此</span>
+            <span class="block text-xs text-cocoa-800/80 font-medium mt-1">无障碍听障帮扶平台</span>
+          </div>
+        </button>
+
+        <!-- 桌面端主导航（首页 | 手语学习 | 社群文化 | 听障服务 | 关于我们） -->
+        <nav class="hidden lg:flex items-center space-x-1 xl:space-x-2" aria-label="主导航">
+          <!-- 1. 首页 -->
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-cocoa-900 hover:bg-white/60 transition flex items-center gap-1.5">
+            <span>首页</span>
+          </button>
+
+          <span class="text-cocoa-900/30 font-light select-none">|</span>
+
+          <!-- 2. 手语学习（仅保留手语词典及8大分类快速直达） -->
+          <div class="relative nav-item">
+            <button onclick="navigateTo('sign-dict')" data-nav="sign" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-cocoa-900 hover:bg-white/60 transition flex items-center gap-1.5">
+              <span>手语学习</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-75"></i>
+            </button>
+            <div class="nav-dropdown absolute left-0 mt-1.5 w-52 bg-white rounded-2xl shadow-warm-lg border border-peach-200 py-2 z-50">
+              <button onclick="navigateTo('sign-dict', '全部')" class="w-full text-left px-4 py-2.5 text-sm font-bold text-peach-600 bg-peach-50/70 hover:bg-peach-100 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-book-open text-peach-500 w-4"></i> 手语词典（全部分类）
+              </button>
+              <div class="grid grid-cols-2 gap-1 px-2 pt-1.5 border-t border-peach-100 mt-1">
+                <button onclick="navigateTo('sign-dict', '人物')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">人物</button>
+                <button onclick="navigateTo('sign-dict', '数字')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">数字</button>
+                <button onclick="navigateTo('sign-dict', '食物')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">食物</button>
+                <button onclick="navigateTo('sign-dict', '方向')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">方向</button>
+                <button onclick="navigateTo('sign-dict', '颜色')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">颜色</button>
+                <button onclick="navigateTo('sign-dict', '时间')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">时间</button>
+                <button onclick="navigateTo('sign-dict', '医疗')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">医疗</button>
+                <button onclick="navigateTo('sign-dict', '金融')" class="text-left px-2.5 py-1.5 rounded-lg text-xs font-medium text-cocoa-800 hover:bg-peach-100 hover:text-peach-600">金融</button>
+              </div>
+            </div>
+          </div>
+
+          <span class="text-cocoa-900/30 font-light select-none">|</span>
+
+          <!-- 3. 社群文化 -->
+          <div class="relative nav-item">
+            <button onclick="navigateTo('community-square')" data-nav="community" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-cocoa-900 hover:bg-white/60 transition flex items-center gap-1.5">
+              <span>社群文化</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-75"></i>
+            </button>
+            <div class="nav-dropdown absolute left-0 mt-1.5 w-48 bg-white rounded-2xl shadow-warm-lg border border-peach-200 py-2 z-50">
+              <button onclick="navigateTo('community-forum')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-comments text-peach-500 w-4"></i> 社群交流
+              </button>
+              <button onclick="navigateTo('community-square')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-calendar-star text-peach-500 w-4"></i> 活动广场
+              </button>
+            </div>
+          </div>
+
+          <span class="text-cocoa-900/30 font-light select-none">|</span>
+
+          <!-- 4. 听障服务 -->
+          <div class="relative nav-item">
+            <button onclick="navigateTo('service-ai')" data-nav="service" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-cocoa-900 hover:bg-white/60 transition flex items-center gap-1.5">
+              <span>听障服务</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-75"></i>
+            </button>
+            <div class="nav-dropdown absolute left-0 mt-1.5 w-52 bg-white rounded-2xl shadow-warm-lg border border-peach-200 py-2 z-50">
+              <button onclick="navigateTo('service-info')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-hand-holding-heart text-peach-500 w-4"></i> 帮扶资讯
+              </button>
+              <button onclick="navigateTo('service-connect')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-headset text-peach-500 w-4"></i> 手语对接服务
+              </button>
+              <button onclick="navigateTo('service-ai')" class="w-full text-left px-4 py-2.5 text-sm font-bold text-peach-600 bg-peach-50 hover:bg-peach-100 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-microphone-lines text-peach-600 w-4"></i> AI语音转文字
+              </button>
+            </div>
+          </div>
+
+          <span class="text-cocoa-900/30 font-light select-none">|</span>
+
+          <!-- 5. 关于我们（仅保留平台介绍与联系我们） -->
+          <div class="relative nav-item">
+            <button onclick="navigateTo('about', 'platform')" data-nav="about" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-cocoa-900 hover:bg-white/60 transition flex items-center gap-1.5">
+              <span>关于我们</span>
+              <i class="fa-solid fa-chevron-down text-xs opacity-75"></i>
+            </button>
+            <div class="nav-dropdown absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-warm-lg border border-peach-200 py-2 z-50">
+              <button onclick="navigateTo('about', 'platform')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-circle-info text-peach-500 w-4"></i> 平台介绍
+              </button>
+              <button onclick="navigateTo('about', 'contact')" class="w-full text-left px-4 py-2.5 text-sm font-medium text-cocoa-900 hover:bg-peach-100 hover:text-peach-600 flex items-center gap-2.5 transition">
+                <i class="fa-solid fa-envelope-open-text text-peach-500 w-4"></i> 联系我们
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- 右侧无障碍辅助按钮组 & 移动端菜单触发 -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleLargeText()" id="btn-large-text" title="切换大字号显示" class="px-3 py-2 rounded-xl bg-white/80 hover:bg-white text-cocoa-900 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-text-height text-peach-600"></i>
+            <span class="hidden sm:inline">大字模式</span>
+          </button>
+          <button onclick="toggleHighContrast()" id="btn-high-contrast" title="切换高对比度模式" class="px-3 py-2 rounded-xl bg-white/80 hover:bg-white text-cocoa-900 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-half-stroke text-peach-600"></i>
+            <span class="hidden sm:inline">高对比</span>
+          </button>
+          <!-- 移动端汉堡按钮 -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-white/85 text-cocoa-900 hover:bg-white" aria-label="打开菜单">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 移动端折叠导航抽屉 -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-peach-200 px-4 py-4 space-y-3 shadow-lg">
+      <button onclick="navigateTo('home'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-bold bg-peach-50 text-cocoa-900">首页</button>
+      <div class="bg-peach-50/60 rounded-xl p-3 space-y-1">
+        <div class="text-xs font-bold text-peach-600 px-2 pb-1">手语学习</div>
+        <button onclick="navigateTo('sign-dict', '全部'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-peach-100">手语词典（8大场景分步插图）</button>
+      </div>
+      <div class="bg-peach-50/60 rounded-xl p-3 space-y-1">
+        <div class="text-xs font-bold text-peach-600 px-2 pb-1">社群文化</div>
+        <button onclick="navigateTo('community-forum'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-peach-100">社群交流</button>
+        <button onclick="navigateTo('community-square'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-peach-100">活动广场</button>
+      </div>
+      <div class="bg-peach-50/60 rounded-xl p-3 space-y-1">
+        <div class="text-xs font-bold text-peach-600 px-2 pb-1">听障服务</div>
+        <button onclick="navigateTo('service-info'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-peach-100">帮扶资讯</button>
+        <button onclick="navigateTo('service-connect'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-peach-100">手语对接服务</button>
+        <button onclick="navigateTo('service-ai'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-bold text-peach-600 hover:bg-peach-100">AI语音转文字</button>
+      </div>
+      <button onclick="navigateTo('about', 'platform'); toggleMobileMenu()" class="block w-full text-left px-4 py-2.5 rounded-xl font-bold bg-peach-50 text-cocoa-900">关于我们</button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10">
+
+    <!-- ==================== 1. 首页视图 (HOME) ==================== -->
+    <section id="view-home" class="view-section space-y-10">
+      <!-- 顶部 Hero 区：紧扣“沟通翻译是用户最迫切需求”，设置最醒目的 AI语音转文字入口 -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-peach-100 via-white to-peach-200/70 border border-peach-200 p-7 sm:p-10 md:p-14 shadow-warm">
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-peach-300/30 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-peach-400/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl mx-auto text-center space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-peach-200 text-peach-600 text-xs sm:text-sm font-bold shadow-sm">
+            <i class="fa-solid fa-heart"></i>
+            <span>面向听障群体打造的一站式无障碍帮扶平台</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-cocoa-900 tracking-tight leading-tight">
+            让每一次沟通<br class="sm:hidden" />都被<span class="text-peach-600">温柔看见</span>
+          </h1>
+
+          <p class="text-cocoa-700 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            无需多层查找，点击下方核心入口即可秒开实时语音转文字与双向无障碍对话；同时为您提供分步插图手语词典、同伴互助社群与权威助残服务。
+          </p>
+
+          <!-- 草图核心醒目大按钮：AI语音转文字入口 -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button onclick="navigateTo('service-ai')" class="group relative w-full sm:w-auto px-8 sm:px-12 py-5 rounded-full bg-peach-300 hover:bg-peach-400 text-cocoa-900 font-black text-xl sm:text-2xl shadow-warm-lg border-2 border-peach-500/40 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3.5">
+              <span class="relative flex h-4 w-4">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-peach-600 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-4 w-4 bg-peach-600"></span>
+              </span>
+              <i class="fa-solid fa-microphone-lines text-peach-700"></i>
+              <span>AI语音转文字入口</span>
+              <i class="fa-solid fa-arrow-right text-base group-hover:translate-x-1.5 transition-transform"></i>
+            </button>
+
+            <button onclick="navigateTo('service-connect')" class="w-full sm:w-auto px-6 py-4 rounded-full bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-base border border-peach-300 shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-hands-asl-interpreting text-peach-600"></i>
+              <span>手语对接与AI翻译</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 草图三栏分栏资讯区：手语学习 | 社群文化 | 听障服务 -->
+      <div class="rounded-3xl bg-peach-300/45 border border-peach-300 p-5 sm:p-8 shadow-warm">
+        <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x-2 lg:divide-dashed divide-cocoa-800/30 gap-6 lg:gap-0">
+
+          <!-- 左栏：手语学习（纯手语词典分步插图展示） -->
+          <div class="lg:pr-7 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl sm:text-2xl font-black text-cocoa-900 flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-peach-600 shadow-sm">
+                    <i class="fa-solid fa-hands"></i>
+                  </span>
+                  手语学习
+                </h2>
+                <button onclick="navigateTo('sign-dict', '全部')" class="text-xs font-bold text-peach-700 hover:underline">进入词典 →</button>
+              </div>
+              <p class="text-xs sm:text-sm text-cocoa-800 mb-4">覆盖8大日常高频场景词库，每一步动作均配专属矢量手势分解插图。</p>
+
+              <div class="space-y-3">
+                <div onclick="openWordByTitle('前进')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-peach-100 text-peach-700 text-xs font-bold">快闪专题词 · 方向</span>
+                    <span class="text-xs text-cocoa-700">分步插图</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">必学手语词条：【前进】三步手势分解图</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">“小耳的无声飞行棋”快闪通关必备基础手语动作</p>
+                </div>
+
+                <div onclick="openWordByTitle('挂号/就医')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">词典上新 · 医疗</span>
+                    <span class="text-xs text-cocoa-700">8大分类</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">新增“医院挂号与身体不适”分步动作图解</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">含手型示意图、动作轨迹箭头与语音朗读对照</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="navigateTo('sign-dict', '全部')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-book-open text-peach-500"></i> 浏览手语词典全部分步插图
+              </button>
+            </div>
+          </div>
+
+          <!-- 中栏：社群文化（同步《小耳的无声驿站快闪活动策划案》真实活动） -->
+          <div class="pt-6 lg:pt-0 lg:px-7 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl sm:text-2xl font-black text-cocoa-900 flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-peach-600 shadow-sm">
+                    <i class="fa-solid fa-people-group"></i>
+                  </span>
+                  社群文化
+                </h2>
+                <button onclick="navigateTo('community-square')" class="text-xs font-bold text-peach-700 hover:underline">活动广场 →</button>
+              </div>
+              <p class="text-xs sm:text-sm text-cocoa-800 mb-4">自由发帖交流小组 + 《小耳的无声驿站》校园快闪公益活动招募。</p>
+
+              <div class="space-y-3">
+                <div onclick="navigateTo('community-square'); setTimeout(() => openActivityModal(1), 100)" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">快闪活动 · 12月中旬</span>
+                    <span class="text-xs text-cocoa-700">东十一架空层</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">小耳的无声驿站快闪活动（无声飞行棋+手语角）</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">体验4大日常求助情景卡，赢取猫咪暖手袋与小耳IP周边</p>
+                </div>
+
+                <div onclick="navigateTo('community-forum')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">开放发帖 · 同伴互助</span>
+                    <span class="text-xs text-cocoa-700">社群交流</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">欢迎发布您的第一条无声交流与生活分享帖</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">支持自由发起话题、评论叠楼互动交流</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="navigateTo('community-forum')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-sm shadow-sm transition">
+                <i class="fa-solid fa-comments text-peach-500 mr-1"></i> 社群交流
+              </button>
+              <button onclick="navigateTo('community-square')" class="py-2.5 px-3 rounded-xl bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-sm shadow-sm transition">
+                <i class="fa-solid fa-flag text-peach-500 mr-1"></i> 活动广场
+              </button>
+            </div>
+          </div>
+
+          <!-- 右栏：听障服务 -->
+          <div class="pt-6 lg:pt-0 lg:pl-7 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl sm:text-2xl font-black text-cocoa-900 flex items-center gap-2.5">
+                  <span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-peach-600 shadow-sm">
+                    <i class="fa-solid fa-hand-holding-medical"></i>
+                  </span>
+                  听障服务
+                </h2>
+                <button onclick="navigateTo('service-info')" class="text-xs font-bold text-peach-700 hover:underline">全部服务 →</button>
+              </div>
+              <p class="text-xs sm:text-sm text-cocoa-800 mb-4">整合权威政策康复就业资讯、豆包AI手语翻译对接及实时语音转写。</p>
+
+              <div class="space-y-3">
+                <div onclick="navigateTo('service-info')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold">帮扶资讯 · 政策/就业</span>
+                    <span class="text-xs text-cocoa-700">官方直达</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">残疾人两项补贴申领与无障碍友好岗位专场</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">含全国重点听力康复医院电话与地址一键查询</p>
+                </div>
+
+                <div onclick="navigateTo('service-connect')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">手语对接 · 豆包AI + 招募</span>
+                    <span class="text-xs text-cocoa-700">期待加入</span>
+                  </div>
+                  <h3 class="font-bold text-cocoa-900 mt-1.5">一键连接豆包大模型辅助翻译 & 招募手语志愿者</h3>
+                  <p class="text-xs text-cocoa-700 mt-1">真人志愿翻译团队虚位以待，诚邀您的加入</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <button onclick="navigateTo('service-info')" class="py-2.5 px-2 rounded-xl bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-xs sm:text-sm shadow-sm transition">
+                帮扶资讯
+              </button>
+              <button onclick="navigateTo('service-connect')" class="py-2.5 px-2 rounded-xl bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-xs sm:text-sm shadow-sm transition">
+                手语对接
+              </button>
+              <button onclick="navigateTo('service-ai')" class="py-2.5 px-2 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                语音转字
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 手语学习板块（纯手语词典 + 分步动作插图表达） ==================== -->
+    <section id="view-sign" class="view-section hidden space-y-6">
+      <!-- 顶部标题栏 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-7 rounded-3xl border border-peach-200 shadow-warm">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">手语词典 · 45词分步矢量动作插图</span>
+          <h1 class="text-2xl sm:text-3xl font-black text-cocoa-900 mt-1.5">日常高频手语词典</h1>
+          <p class="text-sm text-cocoa-700 mt-1">覆盖 8 大核心生活分类（共 45 个高频生活词条），每个词条均配有<strong>第1步 → 第2步 → 第3步</strong>分步手势动作插图，看图即可逐帧模仿</p>
+        </div>
+        <div class="bg-peach-50 border border-peach-200 rounded-2xl px-4 py-3 text-xs text-cocoa-800 shrink-0">
+          <div class="font-bold text-peach-700"><i class="fa-solid fa-hand-sparkles mr-1"></i>学习提示：</div>
+          <div class="mt-0.5">当前词库已扩充至 <span id="dict-total-count" class="font-black text-peach-600">45</span> 词，点击可放大与朗读</div>
+        </div>
+      </div>
+
+      <!-- 8大分类筛选栏（人物、数字、食物、方向、颜色、时间、医疗、金融） -->
+      <div class="bg-white p-4 sm:p-5 rounded-3xl border border-peach-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap" id="sign-category-filters">
+            <!-- 由 JS 动态渲染全部8大分类 + 全部 -->
+          </div>
+          <div class="relative w-full md:w-64">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-peach-500 text-sm"></i>
+            <input type="text" id="sign-search-input" oninput="renderSignContent()" placeholder="搜索45个词语，如：前进、挂号、转账..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-peach-50 border border-peach-200 text-sm focus:outline-none focus:border-peach-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 手语词典卡片网格（每张卡片直接呈现分步手势动作插图） -->
+      <div id="dict-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <!-- JS 动态渲染词语卡片（含分步SVG插图表达） -->
+      </div>
+    </section>
+
+    <!-- ==================== 3. 社群文化板块（活动广场 & 社群交流） ==================== -->
+    <section id="view-community" class="view-section hidden space-y-6">
+      <!-- 顶部子导航切换 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-3xl border border-peach-200 shadow-warm">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-cocoa-900">社群文化家园</h1>
+          <p class="text-sm text-cocoa-700 mt-1">自由发起无声交流话题，报名或发布线下线上无障碍快闪与公益活动</p>
+        </div>
+        <div class="inline-flex p-1.5 rounded-2xl bg-peach-100 border border-peach-200 self-start">
+          <button onclick="switchCommunitySubTab('square')" id="tab-comm-square" class="px-5 py-2.5 rounded-xl font-bold text-sm transition bg-peach-500 text-white shadow-sm">
+            <i class="fa-solid fa-bullhorn mr-1.5"></i>活动广场
+          </button>
+          <button onclick="switchCommunitySubTab('forum')" id="tab-comm-forum" class="px-5 py-2.5 rounded-xl font-bold text-sm transition text-cocoa-800 hover:text-cocoa-900">
+            <i class="fa-solid fa-comments mr-1.5"></i>社群交流（小组）
+          </button>
+        </div>
+      </div>
+
+      <!-- 子页面 A：活动广场页（《小耳的无声驿站快闪活动》Banner轮播 + 发布活动按钮） -->
+      <div id="subview-comm-square" class="space-y-8">
+        <!-- 交互式轮播 Banner -->
+        <div class="relative rounded-3xl overflow-hidden shadow-warm-lg border border-peach-200 bg-white">
+          <div id="banner-slides" class="relative h-80 sm:h-80 md:h-96">
+            <!-- 由 JS 渲染当前 Banner 幻灯片 -->
+          </div>
+          <!-- 左右切换按钮 -->
+          <button onclick="prevBanner()" class="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-cocoa-900 shadow-md flex items-center justify-center transition" aria-label="上一张海报">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button onclick="nextBanner()" class="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/85 hover:bg-white text-cocoa-900 shadow-md flex items-center justify-center transition" aria-label="下一张海报">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <!-- 指示点 -->
+          <div id="banner-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2"></div>
+        </div>
+
+        <!-- 活动广场操作栏与策划详情展示 -->
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-peach-200 shadow-sm">
+            <div>
+              <h2 class="text-xl font-black text-cocoa-900">活动广场 · 近期策划与征集</h2>
+              <p class="text-xs text-cocoa-700 mt-0.5">支持手语角、快闪体验、公益沙龙等活动发布与在线报名</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="openNewActivityModal()" class="px-5 py-2.5 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white text-xs sm:text-sm font-bold shadow-warm transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i><span>发布活动</span>
+              </button>
+              <button onclick="switchCommunitySubTab('forum')" class="px-4 py-2.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-700 text-xs sm:text-sm font-bold transition">
+                前往社群交流 →
+              </button>
+            </div>
+          </div>
+
+          <div id="activity-cards-grid" class="grid grid-cols-1 gap-6">
+            <!-- JS 渲染《小耳的无声驿站快闪活动》及用户发布的活动 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 子页面 B：社群交流页（初始无预设帖子，仅保留发帖按钮与用户发帖叠楼） -->
+      <div id="subview-comm-forum" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-peach-200 shadow-sm">
+          <div class="flex items-center gap-2 flex-wrap" id="forum-topic-filters">
+            <button onclick="filterForumTopic('全部')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-500 text-white">全部话题</button>
+            <button onclick="filterForumTopic('生活分享')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">生活分享</button>
+            <button onclick="filterForumTopic('求职经验')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">求职经验</button>
+            <button onclick="filterForumTopic('助听设备')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">助听设备测评</button>
+            <button onclick="filterForumTopic('手语打卡')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">手语打卡</button>
+          </div>
+          <button onclick="openNewPostModal()" class="px-5 py-2.5 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-warm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>发布新帖子</span>
+          </button>
+        </div>
+
+        <!-- 帖子列表（初始为空状态，发布后支持点击进入评论叠楼） -->
+        <div id="forum-posts-list" class="space-y-4">
+          <!-- JS 动态渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 听障服务板块（帮扶资讯 / 手语对接服务 / AI语音转文字） ==================== -->
+    <section id="view-service" class="view-section hidden space-y-6">
+      <!-- 顶部三大核心服务切换 Tabs -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-4 sm:p-6 rounded-3xl border border-peach-200 shadow-warm">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-cocoa-900">听障无障碍服务大厅</h1>
+          <p class="text-sm text-cocoa-700 mt-1">权威政策康复就业指南 · 豆包AI大模型手语对接与志愿者招募 · 实时语音转文字沟通助手</p>
+        </div>
+        <div class="inline-flex flex-wrap p-1.5 rounded-2xl bg-peach-100 border border-peach-200 gap-1 self-start">
+          <button onclick="switchServiceSubTab('ai')" id="tab-serv-ai" class="px-4 py-2.5 rounded-xl font-bold text-sm transition bg-peach-500 text-white shadow-sm">
+            <i class="fa-solid fa-microphone-lines mr-1.5"></i>AI语音转文字
+          </button>
+          <button onclick="switchServiceSubTab('connect')" id="tab-serv-connect" class="px-4 py-2.5 rounded-xl font-bold text-sm transition text-cocoa-800 hover:text-cocoa-900">
+            <i class="fa-solid fa-headset mr-1.5"></i>手语对接服务
+          </button>
+          <button onclick="switchServiceSubTab('info')" id="tab-serv-info" class="px-4 py-2.5 rounded-xl font-bold text-sm transition text-cocoa-800 hover:text-cocoa-900">
+            <i class="fa-solid fa-hand-holding-heart mr-1.5"></i>帮扶资讯
+          </button>
+        </div>
+      </div>
+
+      <!-- 子页面 A：AI语音转文字页（保持完整保留） -->
+      <div id="subview-serv-ai" class="space-y-6">
+        <div class="bg-white rounded-3xl border border-peach-200 p-5 sm:p-8 shadow-warm space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-peach-100 pb-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">实时无障碍双向沟通链路</span>
+              <h2 class="text-xl sm:text-2xl font-black text-cocoa-900 mt-1">AI语音转文字 & 双向对话台</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openFullscreenCard()" class="px-4 py-2 rounded-xl bg-cocoa-900 hover:bg-cocoa-800 text-white text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-expand"></i><span>全屏大字展示给对方</span>
+              </button>
+              <button onclick="clearChatMessages()" class="px-3.5 py-2 rounded-xl bg-peach-50 hover:bg-peach-100 text-cocoa-800 text-xs sm:text-sm font-bold border border-peach-200 transition">
+                清空对话
+              </button>
+            </div>
+          </div>
+
+          <!-- 实时对话字幕流显示区 -->
+          <div id="ai-chat-stream" class="h-72 sm:h-80 overflow-y-auto rounded-2xl bg-peach-50/80 border border-peach-200 p-4 sm:p-6 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-full bg-peach-300 text-cocoa-900 font-bold flex items-center justify-center shrink-0 text-xs">健听</div>
+              <div class="bg-white rounded-2xl rounded-tl-none p-3.5 shadow-sm border border-peach-200 max-w-xl">
+                <div class="text-xs text-cocoa-700 mb-1">健听人语音 · 实时转写</div>
+                <p class="text-base sm:text-lg font-bold text-cocoa-900">您好，请问您需要办理哪项业务？请出示一下身份证。</p>
+              </div>
+            </div>
+            <div class="flex items-start justify-end gap-3">
+              <div class="bg-peach-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm max-w-xl">
+                <div class="text-xs text-peach-100 mb-1">我（听障用户） · 手语/文字转语音播报</div>
+                <p class="text-base sm:text-lg font-bold">你好，我是听障人士，我想办理医保报销手续，谢谢。</p>
+              </div>
+              <div class="w-9 h-9 rounded-full bg-cocoa-900 text-white font-bold flex items-center justify-center shrink-0 text-xs">我</div>
+            </div>
+          </div>
+
+          <!-- 三大核心功能操作区：1.语音录入 | 2.手语输入 | 3.文字翻译 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- 模块 1：语音录入 -->
+            <div class="rounded-2xl bg-peach-50 border border-peach-200 p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-black text-lg text-cocoa-900 flex items-center gap-2">
+                    <i class="fa-solid fa-microphone text-peach-600"></i> 1. 语音录入
+                  </h3>
+                  <span id="mic-status-tag" class="text-xs px-2 py-0.5 rounded-full bg-white text-cocoa-700 border border-peach-200">待机中</span>
+                </div>
+                <p class="text-xs text-cocoa-700">点击开始聆听，实时将健听人的语音转换为大字号文字显示。</p>
+              </div>
+
+              <div class="space-y-2.5">
+                <button onclick="toggleSpeechRecognition()" id="btn-mic-toggle" class="w-full py-3.5 px-4 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-microphone-lines"></i>
+                  <span>点击开始实时语音转文字</span>
+                </button>
+                <button onclick="simulateHearingVoice()" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-peach-100 text-cocoa-800 font-semibold text-xs border border-peach-200 transition">
+                  <i class="fa-solid fa-wand-magic-sparkles text-peach-500 mr-1"></i> 模拟健听人说话测试（免麦克风）
+                </button>
+              </div>
+            </div>
+
+            <!-- 模块 2：手语输入 -->
+            <div class="rounded-2xl bg-peach-50 border border-peach-200 p-5 flex flex-col justify-between space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-black text-lg text-cocoa-900 flex items-center gap-2">
+                    <i class="fa-solid fa-hands-asl-interpreting text-peach-600"></i> 2. 手语输入
+                  </h3>
+                  <span id="cam-status-tag" class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">相机待开启</span>
+                </div>
+                <p class="text-xs text-cocoa-700 mb-3">点击常用手语快捷卡片，或直接<strong>开启真实设备摄像头</strong>拍摄手语动作进行 AI 视觉识别并语音播报。</p>
+
+                <!-- 真实摄像头实时画面取景框（默认隐藏，开启相机后展开） -->
+                <div id="sign-camera-container" class="hidden mb-3 rounded-2xl overflow-hidden bg-cocoa-900 border-2 border-peach-400 relative shadow-inner">
+                  <video id="sign-video-preview" autoplay playsinline muted class="w-full h-44 object-cover transform -scale-x-100"></video>
+                  <canvas id="sign-capture-canvas" class="hidden"></canvas>
+                  <div class="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px] font-bold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <span>实时手语捕捉中</span>
+                  </div>
+                  <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5">
+                    <button type="button" onclick="switchSignCameraFacing()" class="px-2.5 py-1.5 rounded-xl bg-black/65 hover:bg-black/80 text-white text-[11px] font-bold backdrop-blur-sm transition" title="切换前后摄像头">
+                      <i class="fa-solid fa-camera-rotate"></i> 翻转
+                    </button>
+                    <button type="button" onclick="captureAndRecognizeSign()" id="btn-recognize-frame" class="flex-1 py-1.5 px-3 rounded-xl bg-peach-500 hover:bg-peach-600 text-white text-xs font-black shadow-md transition flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-wand-magic-sparkles"></i><span>识别当前手语动作</span>
+                    </button>
+                    <button type="button" onclick="stopSignCamera()" class="px-2.5 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-700 text-white text-[11px] font-bold transition">
+                      关闭
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="sendDeafMessage('你好，我是听障人士，请打字或慢一点说话。', true)" class="p-2 rounded-xl bg-white hover:bg-peach-100 text-left text-xs font-bold text-cocoa-900 border border-peach-200 transition">
+                    👋 你好，我是听障人士
+                  </button>
+                  <button onclick="sendDeafMessage('请帮我写下来，我看文字更清楚，谢谢！', true)" class="p-2 rounded-xl bg-white hover:bg-peach-100 text-left text-xs font-bold text-cocoa-900 border border-peach-200 transition">
+                    ✍️ 请帮我写下来
+                  </button>
+                  <button onclick="sendDeafMessage('请问挂号处和药房怎么走？', true)" class="p-2 rounded-xl bg-white hover:bg-peach-100 text-left text-xs font-bold text-cocoa-900 border border-peach-200 transition">
+                    🏥 挂号处怎么走？
+                  </button>
+                  <button onclick="sendDeafMessage('非常感谢您的耐心帮助！', true)" class="p-2 rounded-xl bg-white hover:bg-peach-100 text-left text-xs font-bold text-cocoa-900 border border-peach-200 transition">
+                    🙏 非常感谢您的帮助
+                  </button>
+                </div>
+              </div>
+              <button onclick="toggleSignCamera()" id="btn-camera-toggle" class="w-full py-2.5 px-3 rounded-xl bg-white hover:bg-peach-100 text-peach-700 font-bold text-xs border border-peach-300 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-video"></i><span>开启真实摄像头识别手语</span>
+              </button>
+            </div>
+
+            <!-- 模块 3：文字翻译 -->
+            <div class="rounded-2xl bg-peach-50 border border-peach-200 p-5 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-black text-lg text-cocoa-900 flex items-center gap-2">
+                    <i class="fa-solid fa-language text-peach-600"></i> 3. 文字翻译与播报
+                  </h3>
+                </div>
+                <textarea id="deaf-text-input" rows="3" placeholder="输入您想表达的文字，可一键转为语音朗读或查看自然手语语序提示..." class="w-full p-3 rounded-xl bg-white border border-peach-200 text-sm focus:outline-none focus:border-peach-500 resize-none"></textarea>
+                <div id="sign-grammar-hint" class="hidden mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="translateToSignOrder()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-peach-100 text-cocoa-900 font-bold text-xs border border-peach-200 transition">
+                  <i class="fa-solid fa-shuffle text-peach-500 mr-1"></i>手语语序提示
+                </button>
+                <button onclick="sendTextAndSpeak()" class="py-2.5 px-3 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-xs shadow-sm transition">
+                  <i class="fa-solid fa-volume-high mr-1"></i>发送并语音播报
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子页面 B：手语对接服务页（真人手语翻译：期待您的加入 / AI手语实时翻译：跳转豆包模型 / 志愿者招募） -->
+      <div id="subview-serv-connect" class="hidden grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- 卡片 1：真人手语翻译（去掉在线认证志愿者，改为“期待您的加入！”） -->
+        <div class="bg-white rounded-3xl border border-peach-200 p-7 shadow-warm flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-peach-100 text-peach-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-hands-holding-circle"></i>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>志愿服务席位建设中 · 期待您的加入！</span>
+            </div>
+            <h2 class="text-2xl font-black text-cocoa-900">真人手语翻译</h2>
+            <div class="p-4 rounded-2xl bg-peach-50/90 border border-dashed border-peach-300 text-center space-y-1.5">
+              <div class="text-base font-black text-peach-700">✨ 期待您的加入！ ✨</div>
+              <p class="text-xs text-cocoa-700 leading-relaxed">
+                线上真人手语翻译服务正在筹备与招募中，暂时还未有入驻志愿者。欢迎熟悉国家通用手语或自然手语的伙伴加入我们，共同点亮无障碍沟通桥梁！
+              </p>
+            </div>
+          </div>
+          <button onclick="openVolunteerSignupModal()" class="w-full py-4 px-6 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white font-black text-base shadow-warm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+            <span>我要加入真人手语翻译团队</span>
+          </button>
+        </div>
+
+        <!-- 卡片 2：AI手语实时翻译（直接跳转连接豆包大模型） -->
+        <div class="bg-white rounded-3xl border border-peach-200 p-7 shadow-warm flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-peach-100 text-peach-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">
+              <span>已接入豆包 AI 大模型入口</span>
+            </div>
+            <h2 class="text-2xl font-black text-cocoa-900">AI手语实时翻译</h2>
+            <p class="text-sm text-cocoa-700 leading-relaxed">
+              点击下方按钮直接跳转连接<strong>豆包 AI 大模型</strong>，借助豆包多模态视觉理解、实时语音对话与文本润色能力，辅助完成手语动作语义理解与跨场景沟通翻译。
+            </p>
+            <button onclick="copyDoubaoPrompt()" class="w-full py-2 px-3 rounded-xl bg-peach-50 hover:bg-peach-100 text-peach-700 text-xs font-bold border border-peach-200 transition flex items-center justify-center gap-1.5">
+              <i class="fa-regular fa-copy"></i><span>复制给豆包的无障碍翻译指令词</span>
+            </button>
+          </div>
+          <a href="https://www.doubao.com/" target="_blank" rel="noopener noreferrer" onclick="showToast('正在为您打开豆包 AI 大模型进行无障碍沟通翻译...')" class="w-full py-4 px-6 rounded-2xl bg-peach-300 hover:bg-peach-400 text-cocoa-900 font-black text-base shadow-sm transition flex items-center justify-center gap-2 text-center">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>跳转连接豆包大模型</span>
+          </a>
+        </div>
+
+        <!-- 卡片 3：志愿者招募 -->
+        <div class="bg-white rounded-3xl border border-peach-200 p-7 shadow-warm flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-peach-100 text-peach-600 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+              <span>公益志愿时长认证 · 线上/线下均可</span>
+            </div>
+            <h2 class="text-2xl font-black text-cocoa-900">手语志愿者招募</h2>
+            <p class="text-sm text-cocoa-700 leading-relaxed">
+              无论您是专业手语译员、高校手语社团成员，还是热心无障碍公益的伙伴，都欢迎报名加入“听见彼此”志愿者队伍，参与线上译员储备或线下快闪公益支持。
+            </p>
+          </div>
+          <button onclick="openVolunteerSignupModal()" class="w-full py-4 px-6 rounded-2xl bg-white hover:bg-peach-50 text-cocoa-900 border-2 border-peach-300 font-black text-base transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-pen-nib text-peach-600"></i>
+            <span>立即报名成为志愿者</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 子页面 C：帮扶资讯页（保持完整保留） -->
+      <div id="subview-serv-info" class="hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="switchInfoCategory('policy')" id="info-cat-policy" class="p-5 rounded-2xl bg-peach-500 text-white text-left shadow-warm transition">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-scale-balanced text-2xl"></i>
+              <span class="text-xs font-bold bg-white/20 px-2.5 py-0.5 rounded-full">权威政策解读</span>
+            </div>
+            <h3 class="text-lg font-black mt-3">听障人士相关政策</h3>
+            <p class="text-xs opacity-90 mt-1">两项补贴、无障碍环境建设法、助听器验配补贴申领</p>
+          </button>
+
+          <button onclick="switchInfoCategory('rehab')" id="info-cat-rehab" class="p-5 rounded-2xl bg-white hover:bg-peach-50 text-cocoa-900 border border-peach-200 text-left shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-hospital text-2xl text-peach-600"></i>
+              <span class="text-xs font-bold bg-peach-100 text-peach-700 px-2.5 py-0.5 rounded-full">全国医院名录</span>
+            </div>
+            <h3 class="text-lg font-black mt-3">康复辅助（医院/验配）</h3>
+            <p class="text-xs text-cocoa-700 mt-1">查询全国重点听力康复医院地址、预约电话与人工耳蜗中心</p>
+          </button>
+
+          <button onclick="switchInfoCategory('job')" id="info-cat-job" class="p-5 rounded-2xl bg-white hover:bg-peach-50 text-cocoa-900 border border-peach-200 text-left shadow-sm transition">
+            <div class="flex items-center justify-between">
+              <i class="fa-solid fa-briefcase text-2xl text-peach-600"></i>
+              <span class="text-xs font-bold bg-peach-100 text-peach-700 px-2.5 py-0.5 rounded-full">友好岗位直聘</span>
+            </div>
+            <h3 class="text-lg font-black mt-3">最新残疾人就业资讯</h3>
+            <p class="text-xs text-cocoa-700 mt-1">按比例就业招聘专场、无障碍远程办公与技能培训机会</p>
+          </button>
+        </div>
+
+        <div id="info-content-area" class="bg-white rounded-3xl border border-peach-200 p-6 sm:p-8 shadow-warm"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 关于我们板块（平台介绍 & 联系我们，去掉团队介绍与公益服务中心） ==================== -->
+    <section id="view-about" class="view-section hidden space-y-8">
+      <!-- 平台介绍 -->
+      <div id="about-platform" class="bg-white rounded-3xl border border-peach-200 p-6 sm:p-10 shadow-warm space-y-5">
+        <span class="px-3.5 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">平台介绍 · 调研初心</span>
+        <h1 class="text-2xl sm:text-4xl font-black text-cocoa-900">为什么打造“听见彼此”？</h1>
+        <p class="text-cocoa-700 text-base leading-relaxed">
+          在项目筹备期，我们深入采访了多位不同年龄段的听障人士，发现<strong>“日常即时沟通翻译”是听障群体最迫切、最高频的刚需</strong>；同时，市面上现有的政策文件、康复医院名录与就业招聘信息过于分散，不熟悉手语的听障朋友与想要学习手语的健听朋友也缺乏一套轻量化、带有清晰分步手势插图的学习工具。
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div class="p-5 rounded-2xl bg-peach-50 border border-peach-200">
+            <div class="text-2xl font-black text-peach-600">1 键直达</div>
+            <div class="font-bold text-cocoa-900 mt-1">首页首屏 AI 语音转文字</div>
+            <p class="text-xs text-cocoa-700 mt-1">省去复杂层级，打开网页即可面对面沟通</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-peach-50 border border-peach-200">
+            <div class="text-2xl font-black text-peach-600">8 大场景</div>
+            <div class="font-bold text-cocoa-900 mt-1">分步插图手语词典</div>
+            <p class="text-xs text-cocoa-700 mt-1">聚焦真实生活场景，每一步手势动作配图拆解</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-peach-50 border border-peach-200">
+            <div class="text-2xl font-black text-peach-600">豆包AI + 共建</div>
+            <div class="font-bold text-cocoa-900 mt-1">无障碍手语对接与活动</div>
+            <p class="text-xs text-cocoa-700 mt-1">对接豆包大模型翻译，举办小耳的无声驿站快闪体验</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 联系我们（邮箱：1834761062@qq.com；微信：wwwTN27；去掉公益服务中心） -->
+      <div id="about-contact" class="bg-white rounded-3xl border border-peach-200 p-6 sm:p-10 shadow-warm grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="space-y-4">
+          <span class="px-3.5 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">联系我们</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-cocoa-900">期待您的建议与合作</h2>
+          <p class="text-sm text-cocoa-700 leading-relaxed">
+            无论是希望补充新的手语词汇插图、报名参与《小耳的无声驿站》快闪活动，还是加入手语志愿者团队，都欢迎通过下方文字联系方式或右侧留言板联系我们（我们坚持文字优先无障碍对接，无需电话沟通）。
+          </p>
+          <div class="space-y-3 text-sm text-cocoa-800 pt-2">
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-peach-50 border border-peach-200">
+              <div class="flex items-center gap-3">
+                <i class="fa-solid fa-envelope text-peach-600 text-lg"></i>
+                <div>
+                  <div class="text-xs text-cocoa-700">无障碍电子邮箱</div>
+                  <div class="font-black text-cocoa-900">1834761062@qq.com</div>
+                </div>
+              </div>
+              <button onclick="copyTextValue('1834761062@qq.com', '邮箱')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-peach-100 text-xs font-bold text-peach-700 border border-peach-200 transition">
+                <i class="fa-regular fa-copy mr-1"></i>复制
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-peach-50 border border-peach-200">
+              <div class="flex items-center gap-3">
+                <i class="fa-brands fa-weixin text-peach-600 text-lg"></i>
+                <div>
+                  <div class="text-xs text-cocoa-700">文字客服微信</div>
+                  <div class="font-black text-cocoa-900">wwwTN27</div>
+                </div>
+              </div>
+              <button onclick="copyTextValue('wwwTN27', '客服微信号')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-peach-100 text-xs font-bold text-peach-700 border border-peach-200 transition">
+                <i class="fa-regular fa-copy mr-1"></i>复制
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="submitContactForm(event)" class="bg-peach-50 p-6 rounded-2xl border border-peach-200 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-cocoa-900 mb-1">您的称呼</label>
+            <input type="text" required placeholder="请输入您的姓名或昵称" class="w-full px-4 py-2.5 rounded-xl bg-white border border-peach-200 text-sm focus:outline-none focus:border-peach-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa-900 mb-1">方便接收回复的文字联系方式（微信/邮箱）</label>
+            <input type="text" required placeholder="例如：微信号或 QQ 邮箱（我们尊重文字沟通习惯）" class="w-full px-4 py-2.5 rounded-xl bg-white border border-peach-200 text-sm focus:outline-none focus:border-peach-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoa-900 mb-1">留言内容</label>
+            <textarea rows="3" required placeholder="请写下您的需求、建议或想补充的手语词汇..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-peach-200 text-sm focus:outline-none focus:border-peach-500 resize-none"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-sm transition">
+            发送文字留言
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-white border-t border-peach-200 mt-12 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-cocoa-700">
+      <div class="flex items-center gap-2 font-bold text-cocoa-900">
+        <i class="fa-solid fa-hands-asl-interpreting text-peach-600"></i>
+        <span>听见彼此 · 面向听障群体的一站式无障碍帮扶平台</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="navigateTo('service-ai')" class="hover:text-peach-600">AI语音转文字</button>
+        <button onclick="navigateTo('sign-dict', '全部')" class="hover:text-peach-600">手语词典</button>
+        <button onclick="navigateTo('community-square')" class="hover:text-peach-600">小耳无声驿站</button>
+        <button onclick="navigateTo('about', 'contact')" class="hover:text-peach-600">联系我们</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 通用模态框容器 ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-cocoa-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-white rounded-3xl border border-peach-200 shadow-warm-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 relative">
+      <button onclick="closeModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-peach-100 hover:bg-peach-200 text-cocoa-900 flex items-center justify-center transition z-10" aria-label="关闭弹窗">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+    <!-- Supabase JS SDK (暴露全局 supabase.createClient) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- 项目配置：填写你的 Supabase URL 与 anon key -->
+  <script src="js/config.js"></script>
+  <!-- 数据库访问层 -->
+  <script src="js/supabase.js"></script>
+  <!-- 静态数据（手语词典 / 活动 / 资讯） -->
+  <script src="js/data.js"></script>
+  <!-- 页面逻辑 -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>

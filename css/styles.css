@@ -1,0 +1,93 @@
+    body {
+      background-color: #FFF9F7;
+      color: #3E2C27;
+      font-family: 'Noto Sans SC', sans-serif;
+      transition: font-size 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* 大字号无障碍辅助模式 */
+    html.large-text {
+      font-size: 18px;
+    }
+
+    /* 高对比度无障碍辅助模式 */
+    body.high-contrast {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    body.high-contrast .bg-peach-50,
+    body.high-contrast .bg-peach-100,
+    body.high-contrast .bg-white {
+      background-color: #FFFFFF !important;
+      border: 2px solid #000000 !important;
+    }
+    body.high-contrast .bg-peach-300,
+    body.high-contrast .bg-peach-500 {
+      background-color: #000000 !important;
+      color: #FFD700 !important;
+    }
+    body.high-contrast .text-cocoa-700,
+    body.high-contrast .text-cocoa-800,
+    body.high-contrast .text-cocoa-900,
+    body.high-contrast .text-peach-600 {
+      color: #000000 !important;
+    }
+
+    /* 导航下拉菜单过渡 */
+    .nav-dropdown {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-item:hover .nav-dropdown,
+    .nav-item:focus-within .nav-dropdown {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    /* 柔和背景波点纹理（呼应草图背景） */
+    .bg-dot-pattern {
+      background-image: radial-gradient(#F3CFC1 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+    }
+
+    /* 手语动画演示的关键帧 */
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(-12deg) translateY(0); }
+      50% { transform: rotate(16deg) translateY(-6px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.25); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .animate-hand {
+      transform-origin: bottom center;
+      animation: waveHand 1.6s ease-in-out infinite;
+    }
+    .animate-hand-slow {
+      transform-origin: bottom center;
+      animation: waveHand 3.2s ease-in-out infinite;
+    }
+    .pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF9F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F8B49B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E87A5D;
+    }
+  

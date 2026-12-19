@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>管理后台 · 听见彼此</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- 登录视图 -->
+  <div id="login-view" class="login-wrap hidden">
+    <form id="login-form" class="login-card">
+      <div class="login-logo"><i class="fa-solid fa-hands-asl-interpreting"></i></div>
+      <h1>听见彼此 · 管理后台</h1>
+      <p class="login-sub">请使用管理员账号登录（仅管理员可查看用户提交的信息）</p>
+      <label>邮箱</label>
+      <input type="email" id="admin-email" required placeholder="admin@example.com" />
+      <label>密码</label>
+      <input type="password" id="admin-password" required placeholder="请输入密码" />
+      <button type="submit" class="btn-primary"><i class="fa-solid fa-right-to-bracket"></i> 登录后台</button>
+      <p id="login-error" class="error-msg"></p>
+      <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> 返回网站首页</a>
+    </form>
+  </div>
+
+  <!-- 配置提示视图 -->
+  <div id="config-view" class="login-wrap hidden">
+    <div class="login-card">
+      <div class="login-logo"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h1>数据库尚未配置</h1>
+      <p class="login-sub" id="config-msg">请先在 js/config.js 中填写你的 Supabase URL 与 anon key，然后刷新本页面。</p>
+      <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> 返回网站首页</a>
+    </div>
+  </div>
+
+  <!-- 后台主视图 -->
+  <div id="admin-view" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><i class="fa-solid fa-hands-asl-interpreting"></i><span>听见彼此 · 管理后台</span></div>
+        <div class="topbar-right">
+          <span id="admin-email-label" class="email-label"></span>
+          <button onclick="logoutAdmin()" class="btn-ghost"><i class="fa-solid fa-right-from-bracket"></i> 退出</button>
+          <a href="index.html" class="btn-ghost"><i class="fa-solid fa-house"></i> 查看网站</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-head">
+        <div>
+          <h1>用户提交信息</h1>
+          <p>查看、筛选并导出用户通过网站提交的各类信息</p>
+        </div>
+        <button onclick="loadAllTables()" class="btn-primary"><i class="fa-solid fa-rotate-right"></i> 刷新数据</button>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="tabs" id="tabs"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <select id="status-filter" onchange="renderTable()">
+            <option value="全部">全部状态</option>
+            <option value="待处理">待处理</option>
+            <option value="已处理">已处理</option>
+            <option value="正常">正常</option>
+          </select>
+          <input type="text" id="search-input" oninput="renderTable()" placeholder="搜索内容（姓名 / 联系方式 / 标题…）" />
+        </div>
+        <button onclick="exportCSV()" class="btn-outline"><i class="fa-solid fa-file-csv"></i> 导出当前表 CSV</button>
+      </div>
+
+      <div class="table-card">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="empty-tip" class="empty-tip hidden">暂无数据</div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Supabase SDK + 配置 + 数据层 + 后台逻辑 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
