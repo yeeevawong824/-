@@ -107,26 +107,32 @@ create policy "anon_insert_reply"         on public.forum_replies          for i
 create policy "anon_insert_volunteer"     on public.volunteer_applications for insert to anon with check (true);
 create policy "anon_insert_job"           on public.job_applications       for insert to anon with check (true);
 
--- 隐私表：仅已登录用户（管理员）可读取、更新状态
+-- 隐私表：仅已登录用户（管理员）可读取、更新状态、删除
 create policy "auth_read_contact"         on public.contact_messages       for select to authenticated using (true);
 create policy "auth_update_contact"       on public.contact_messages       for update to authenticated using (true) with check (true);
+create policy "auth_delete_contact"       on public.contact_messages       for delete to authenticated using (true);
 create policy "auth_read_signup"          on public.activity_signups       for select to authenticated using (true);
 create policy "auth_update_signup"        on public.activity_signups       for update to authenticated using (true) with check (true);
+create policy "auth_delete_signup"        on public.activity_signups       for delete to authenticated using (true);
 create policy "auth_read_volunteer"       on public.volunteer_applications for select to authenticated using (true);
 create policy "auth_update_volunteer"     on public.volunteer_applications for update to authenticated using (true) with check (true);
+create policy "auth_delete_volunteer"     on public.volunteer_applications for delete to authenticated using (true);
 create policy "auth_read_job"             on public.job_applications       for select to authenticated using (true);
 create policy "auth_update_job"           on public.job_applications       for update to authenticated using (true) with check (true);
+create policy "auth_delete_job"           on public.job_applications       for delete to authenticated using (true);
 
 -- 公开表：所有人可读取
 create policy "anon_read_activity"        on public.activities             for select to anon, authenticated using (true);
 create policy "anon_read_post"            on public.forum_posts            for select to anon, authenticated using (true);
 create policy "anon_read_reply"           on public.forum_replies          for select to anon, authenticated using (true);
 
--- 管理员可管理公开内容
+-- 管理员可管理公开内容（含全部更新/删除）
 create policy "auth_update_activity"      on public.activities             for update to authenticated using (true) with check (true);
 create policy "auth_delete_activity"      on public.activities             for delete to authenticated using (true);
 create policy "auth_update_post"          on public.forum_posts            for update to authenticated using (true) with check (true);
 create policy "auth_delete_post"          on public.forum_posts            for delete to authenticated using (true);
+create policy "auth_update_reply"         on public.forum_replies          for update to authenticated using (true) with check (true);
+create policy "auth_delete_reply"         on public.forum_replies          for delete to authenticated using (true);
 
 -- ============================================================
 -- 完成后请在 Supabase 控制台：
