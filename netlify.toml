@@ -1,0 +1,13 @@
+# Netlify 部署配置
+# 本项目是纯静态站点，无需构建命令，直接发布根目录
+
+[build]
+  publish = "."
+
+# 安全响应头
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
