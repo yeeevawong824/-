@@ -6,6 +6,9 @@
     let currentInfoCat = 'policy';
     let currentRehabCity = '全部';
 
+    // 数据库活动的 id 从 1 开始，会与内置活动 id=1 冲突，统一加偏移量区分
+    const DB_ACTIVITY_ID_OFFSET = 1000000;
+
     let isRecognizing = false;
     let recognition = null;
     let signCameraStream = null;
@@ -30,11 +33,12 @@
       const data = await TJDB.loadPublicData();
       if (!data.ok) return;
 
-      // 用户发布的活动：数据库记录 -> 页面活动结构
+      // 用户发布的活动：数据库记录 -> 页面活动结构（加偏移量避免与内置活动 id=1 冲突）
       data.activities.forEach(row => {
-        if (ACTIVITIES.some(a => a.id === row.id)) return;
+        const uiId = DB_ACTIVITY_ID_OFFSET + row.id;
+        if (ACTIVITIES.some(a => a.id === uiId)) return;
         ACTIVITIES.unshift({
-          id: row.id,
+          id: uiId,
           title: row.title,
           tag: row.tag || '社区发布 · 欢迎报名',
           time: row.activity_time,
@@ -45,18 +49,7 @@
         });
       });
 
-      // 帖子 + 回复：数据库记录 -> 页面帖子结构
-      data.replies.forEach(r => {
-        const post = FORUM_POSTS.find(p => p.id === r.post_id);
-        if (!post) return;
-        post.replies.push({
-          floor: r.floor,
-          author: r.author,
-          time: formatDbTime(r.created_at),
-          text: r.content,
-          quote: r.quote || null
-        });
-      });
+      // 必须先建帖子再挂回复，否则数据库帖子的回复会因为找不到帖子被丢弃
       data.posts.forEach(row => {
         if (FORUM_POSTS.some(p => p.id === row.id)) return;
         FORUM_POSTS.unshift({
@@ -68,6 +61,17 @@
           title: row.title,
           content: row.content,
           replies: []
+        });
+      });
+      data.replies.forEach(r => {
+        const post = FORUM_POSTS.find(p => p.id === r.post_id);
+        if (!post) return;
+        post.replies.push({
+          floor: r.floor,
+          author: r.author,
+          time: formatDbTime(r.created_at),
+          text: r.content,
+          quote: r.quote || null
         });
       });
 
@@ -495,7 +499,7 @@
       }
 
       ACTIVITIES.unshift({
-        id: res.data?.[0]?.id || Date.now(),
+        id: res.data?.[0]?.id ? DB_ACTIVITY_ID_OFFSET + res.data[0].id : Date.now(),
         title,
         tag: '最新发布 · 欢迎报名',
         time,
@@ -663,17 +667,22 @@
       if (post) {
         const floor = post.replies.length + 1;
         const res = await TJDB.submitReply(postId, floor, '我（社群伙伴）', text, activeReplyQuote);
+        if (!res.ok) {
+          showToast('回复发布失败：' + res.error);
+          return;
+        }
+        const quote = activeReplyQuote;
+        activeReplyQuote = null;
         post.replies.push({
           floor,
           author: '我（社群伙伴）',
           time: '刚刚',
           text,
-          quote: activeReplyQuote
+          quote
         });
-        activeReplyQuote = null;
         renderForumPosts();
         openPostDetailModal(postId);
-        showToast(res.ok ? '叠楼回复发布成功！' : '回复已发布（本地演示，未持久化）', res.ok ? 'success' : 'info');
+        showToast('叠楼回复发布成功！', 'success');
       }
     }
 
