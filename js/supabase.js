@@ -26,14 +26,20 @@ window.TJDB = (function () {
   }
 
   // ---------- 通用写入 ----------
-  async function insertRow(table, payload) {
+  // 重要：隐私表（留言/报名/志愿者/求职）没有 anon 的 SELECT 策略，
+  // 若用 .select() 触发 INSERT...RETURNING，会因读不回行被 RLS 拒绝并回滚整条写入。
+  // 因此默认纯 insert；仅公开表（有读策略）在需要拿回 id 时传 needId=true，且只取 id 列，
+  // 避免 forum_posts 的列级权限（owner_token 不可读）导致全列 select 失败。
+  async function insertRow(table, payload, needId) {
     if (!isConfigured()) return { ok: false, error: '数据库未配置' };
-    const { data, error } = await client.from(table).insert(payload).select();
+    let query = client.from(table).insert(payload);
+    if (needId) query = query.select('id');
+    const { data, error } = await query;
     if (error) {
       console.error('[TJDB] insert ' + table + ' failed:', error);
       return { ok: false, error: errMsg(error) };
     }
-    return { ok: true, data: data };
+    return { ok: true, data: data || [] };
   }
 
   // ---------- 前台提交（7 处） ----------
@@ -44,14 +50,14 @@ window.TJDB = (function () {
     return insertRow('activity_signups', { activity_title: activityTitle, name, contact });
   }
   function submitActivity(title, time, location, summary) {
-    return insertRow('activities', { title, activity_time: time, location, summary });
+    return insertRow('activities', { title, activity_time: time, location, summary }, true);
   }
   function submitPost(topic, author, avatar, title, content, imageUrls, ownerToken) {
     return insertRow('forum_posts', {
       topic, author, avatar, title, content,
       image_urls: imageUrls || [],
       owner_token: ownerToken || null
-    });
+    }, true);
   }
 
   // ---------- 帖子配图：上传到 Storage，返回公开 URL ----------
