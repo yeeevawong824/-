@@ -222,6 +222,22 @@
       background: #E58E48;
     }
 
+    /* ---------- 首页 Hero 双入口按钮（鲜明橙，参考图配色） ---------- */
+    .hero-cta-primary {
+      background: linear-gradient(100deg, #FF9A45 0%, #FF7A1A 100%) !important;
+      color: #fff !important;
+      box-shadow: 0 12px 28px rgba(255, 122, 26, 0.30);
+    }
+    .hero-cta-primary:hover { filter: brightness(1.05); }
+    .hero-cta-secondary {
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #1B2A3C !important;
+      border: 2px solid #FF9A45 !important;
+      box-shadow: 0 6px 18px rgba(246, 168, 104, 0.16);
+    }
+    .hero-cta-secondary:hover { background: #FFF4E9 !important; }
+    .hero-cta-secondary i { color: #E5832C !important; }
+
     /* ---------- 减少动态偏好：关闭全部装饰动画 ---------- */
     @media (prefers-reduced-motion: reduce) {
       .card-pop, .ripple-dot, .btn-shine::after { animation: none !important; }

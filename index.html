@@ -226,41 +226,65 @@
 
     <!-- ==================== 1. 首页视图 (HOME) ==================== -->
     <section id="view-home" class="view-section space-y-10">
-      <!-- 顶部 Hero 区：紧扣“沟通翻译是用户最迫切需求”，设置最醒目的 AI语音转文字入口 -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/90 via-white/80 to-white/70 border border-white/90 p-7 sm:p-10 md:p-14 shadow-warm">
-        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-peach-300/30 blur-2xl pointer-events-none"></div>
-        <div class="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-peach-400/20 blur-2xl pointer-events-none"></div>
-
-        <div class="relative z-10 max-w-3xl mx-auto text-center space-y-6">
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-peach-200 text-peach-600 text-xs sm:text-sm font-bold shadow-sm">
-            <i class="fa-solid fa-heart"></i>
-            <span>面向听障群体打造的一站式无障碍帮扶平台</span>
+      <!-- 顶部 Hero 区：左对齐大字 + 鲜明橙双入口 + 右侧手语示意插画 -->
+      <div class="relative py-6 sm:py-10 md:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
+          <!-- 左：主标题 + slogan + 双入口 -->
+          <div class="text-left space-y-5 sm:space-y-7">
+            <h1 class="text-6xl sm:text-7xl md:text-8xl font-black text-cocoa-900 tracking-tight leading-none">
+              听见彼此
+            </h1>
+            <p class="text-2xl sm:text-3xl md:text-4xl font-black text-cocoa-900 leading-snug">
+              让每一次沟通<br class="sm:hidden" />都被<span class="text-accent-500">温柔看见</span>
+            </p>
+            <!-- 核心醒目双入口：鲜明橙 -->
+            <div class="pt-3 flex flex-col sm:flex-row items-start gap-4">
+              <button onclick="navigateTo('service-ai')" class="hero-cta-primary group w-full sm:w-auto px-9 sm:px-11 py-5 rounded-full font-black text-lg sm:text-xl flex items-center justify-center gap-3">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <span>AI语音转文字</span>
+                <i class="fa-solid fa-arrow-right text-base group-hover:translate-x-1.5 transition-transform"></i>
+              </button>
+              <button onclick="navigateTo('service-connect')" class="hero-cta-secondary w-full sm:w-auto px-8 py-5 rounded-full font-bold text-base sm:text-lg flex items-center justify-center gap-2.5">
+                <i class="fa-solid fa-hands-asl-interpreting"></i>
+                <span>手语对接与AI翻译</span>
+              </button>
+            </div>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl md:text-5xl font-black text-cocoa-900 tracking-tight leading-tight">
-            让每一次沟通<br class="sm:hidden" />都被<span class="text-peach-600">温柔看见</span>
-          </h1>
-
-          <p class="text-cocoa-700 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            无需多层查找，点击下方核心入口即可秒开实时语音转文字与双向无障碍对话；同时为您提供分步插图手语词典、同伴互助社群与权威助残服务。
-          </p>
-
-          <!-- 草图核心醒目大按钮：AI语音转文字入口 -->
-          <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button onclick="navigateTo('service-ai')" class="group relative w-full sm:w-auto px-8 sm:px-12 py-5 rounded-full bg-peach-300 hover:bg-peach-400 text-cocoa-900 font-black text-xl sm:text-2xl shadow-warm-lg border-2 border-peach-500/40 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3.5">
-              <span class="relative flex h-4 w-4">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-peach-600 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-4 w-4 bg-peach-600"></span>
-              </span>
-              <i class="fa-solid fa-microphone-lines text-peach-700"></i>
-              <span>AI语音转文字入口</span>
-              <i class="fa-solid fa-arrow-right text-base group-hover:translate-x-1.5 transition-transform"></i>
-            </button>
-
-            <button onclick="navigateTo('service-connect')" class="w-full sm:w-auto px-6 py-4 rounded-full bg-white hover:bg-peach-50 text-cocoa-900 font-bold text-base border border-peach-300 shadow-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-hands-asl-interpreting text-peach-600"></i>
-              <span>手语对接与AI翻译</span>
-            </button>
+          <!-- 右：对话气泡 + 手语手势示意插画（蓝色线稿，呼应参考图配色） -->
+          <div class="hidden lg:flex justify-center items-center">
+            <svg viewBox="0 0 520 400" class="w-full max-w-lg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="对话气泡与手语手势示意图">
+              <!-- 淡蓝背景光斑 -->
+              <ellipse cx="296" cy="205" rx="205" ry="172" fill="rgba(186,218,244,0.38)"/>
+              <circle cx="120" cy="320" r="72" fill="rgba(214,234,250,0.5)"/>
+              <!-- 对话气泡主体 -->
+              <rect x="52" y="80" width="238" height="132" rx="34" fill="rgba(255,255,255,0.82)" stroke="#86B8E8" stroke-width="3"/>
+              <path d="M96 208 L86 246 L140 210" fill="rgba(255,255,255,0.82)" stroke="#86B8E8" stroke-width="3" stroke-linejoin="round"/>
+              <!-- 气泡内两条左向箭头 -->
+              <line x1="116" y1="126" x2="238" y2="126" stroke="#4A90D9" stroke-width="10" stroke-linecap="round"/>
+              <path d="M144 104 L114 126 L144 148" fill="none" stroke="#4A90D9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="116" y1="172" x2="204" y2="172" stroke="#4A90D9" stroke-width="10" stroke-linecap="round"/>
+              <path d="M144 152 L114 172 L144 192" fill="none" stroke="#4A90D9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 手势卡片（叠在气泡右下） -->
+              <rect x="204" y="152" width="210" height="204" rx="38" fill="rgba(255,255,255,0.96)" stroke="#C4DDF2" stroke-width="2"/>
+              <circle cx="258" cy="194" r="7.5" fill="#4A90D9"/>
+              <circle cx="286" cy="194" r="7.5" fill="#4A90D9"/>
+              <circle cx="314" cy="194" r="7.5" fill="#4A90D9"/>
+              <!-- 张开的手掌（蓝色线稿） -->
+              <g fill="#FFFFFF" stroke="#3E7FD1" stroke-width="3.5">
+                <rect x="268" y="252" width="82" height="82" rx="26"/>
+                <rect x="271" y="216" width="17" height="55" rx="8.5"/>
+                <rect x="293" y="203" width="17" height="68" rx="8.5"/>
+                <rect x="315" y="198" width="17" height="73" rx="8.5"/>
+                <rect x="337" y="208" width="17" height="63" rx="8.5"/>
+                <rect x="243" y="252" width="42" height="17" rx="8.5" transform="rotate(-35 264 260)"/>
+              </g>
+              <path d="M288 286 q20 10 40 0 M288 302 q20 10 40 0" fill="none" stroke="#9CC5EB" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- 右上角小挥手图标 -->
+              <g transform="translate(432,52)" fill="none" stroke="#4A90D9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 46 L12 26 M24 46 L24 16 M36 46 L36 12 M48 46 L48 22 M5 40 q-6 -6 0 -13 M55 33 q8 -6 4 -15"/>
+              </g>
+            </svg>
           </div>
         </div>
       </div>
