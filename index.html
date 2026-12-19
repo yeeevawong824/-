@@ -16,43 +16,56 @@
       theme: {
         extend: {
           colors: {
+            /* 主色：暖橙（取自参考图光晕，低饱和；全站按钮/标签/图标/气泡统一用橙） */
             peach: {
-              50: '#F7F6F1',
-              100: '#FFEDE6',
-              200: '#FAD4C5',
-              300: '#F8B49B',
-              400: '#F2A07E',
-              500: '#E8896B',
-              600: '#E8705A',
-              700: '#B0462C',
+              50: '#FFF8F1',
+              100: '#FEEBD9',
+              200: '#FDD9B6',
+              300: '#FBC48C',
+              400: '#F9B171',
+              500: '#F6A868',
+              600: '#E58E48',
+              700: '#C4702D',
             },
+            /* 强调色：暖橙（取自参考图光晕，仅用于 CTA 入口 / 提交 / 高亮） */
+            accent: {
+              50: '#FFF8F1',
+              100: '#FEEBD9',
+              200: '#FDD9B6',
+              300: '#FBC48C',
+              400: '#F9B171',
+              500: '#F6A868',
+              600: '#E58E48',
+              700: '#C4702D',
+            },
+            /* 文字：深蓝灰 */
             cocoa: {
-              700: '#5C453E',
-              800: '#4A3630',
-              900: '#3E2C27',
+              700: '#4A5E75',
+              800: '#2E3E52',
+              900: '#1B2A3C',
             },
             mint: {
-              200: '#CDEAE0',
-              300: '#96D6C6',
-              400: '#6FC5E8',
+              200: '#DCEAF0',
+              300: '#BBD6E4',
+              400: '#93BBD2',
             },
             mist: {
-              200: '#C4B5E8',
-              300: '#A9C8E8',
+              200: '#E6E3EC',
+              300: '#CFCADB',
             }
           },
           fontFamily: {
-            sans: ['"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"Noto Sans SC"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           borderRadius: {
-            'xl': '0.9rem',
-            '2xl': '1.35rem',
-            '3xl': '1.75rem',
+            'xl': '0.6rem',
+            '2xl': '0.75rem',
+            '3xl': '0.9rem',
           },
           boxShadow: {
-            'warm': '0 12px 34px rgba(60, 44, 39, 0.07)',
-            'warm-lg': '0 22px 50px rgba(60, 44, 39, 0.12)',
-            'glass': '0 16px 44px rgba(60, 44, 39, 0.10)',
+            'warm': '0 8px 30px rgba(30, 60, 120, 0.08)',
+            'warm-lg': '0 18px 44px rgba(30, 60, 120, 0.14)',
+            'glass': '0 12px 36px rgba(30, 60, 120, 0.10)',
           }
         }
       }
@@ -62,25 +75,18 @@
     <link rel="stylesheet" href="css/styles.css" />
 
 </head>
-<body class="ui-aurora min-h-screen flex flex-col selection:bg-peach-300 selection:text-cocoa-900">
-
-  <!-- 极光背景光晕（随鼠标移动） -->
-  <div class="aurora-layer" aria-hidden="true">
-    <span class="aurora-blob blob-a"></span>
-    <span class="aurora-blob blob-b"></span>
-    <span class="aurora-blob blob-c"></span>
-  </div>
+<body class="ui-mesh-bg min-h-screen flex flex-col selection:bg-peach-200 selection:text-cocoa-900">
 
   <!-- 全局轻提示 Toast 容器 -->
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 顶部全局导航栏（严格还原草图五栏结构 + 二级下拉菜单 + 无障碍辅助） -->
-  <header class="sticky top-0 z-40 bg-peach-300/95 backdrop-blur-md border-b border-peach-400/40 shadow-sm">
+  <header class="sticky top-0 z-40 bg-white/70 backdrop-blur-xl border-b border-white/80 shadow-[0_2px_20px_rgba(110,156,196,0.08)]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 md:h-20">
         <!-- 品牌 Logo -->
         <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-white flex items-center justify-center text-peach-600 shadow-sm group-hover:scale-105 transition-transform">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-2xl bg-accent-50 flex items-center justify-center text-accent-500 shadow-sm group-hover:scale-105 transition-transform">
             <i class="fa-solid fa-hands-asl-interpreting text-xl"></i>
           </div>
           <div>
@@ -185,10 +191,6 @@
             <i class="fa-solid fa-text-height text-peach-600"></i>
             <span class="hidden sm:inline">大字模式</span>
           </button>
-          <button onclick="toggleHighContrast()" id="btn-high-contrast" title="切换高对比度模式" class="px-3 py-2 rounded-xl bg-white/80 hover:bg-white text-cocoa-900 text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-circle-half-stroke text-peach-600"></i>
-            <span class="hidden sm:inline">高对比</span>
-          </button>
           <!-- 移动端汉堡按钮 -->
           <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-white/85 text-cocoa-900 hover:bg-white" aria-label="打开菜单">
             <i class="fa-solid fa-bars text-lg"></i>
@@ -225,7 +227,7 @@
     <!-- ==================== 1. 首页视图 (HOME) ==================== -->
     <section id="view-home" class="view-section space-y-10">
       <!-- 顶部 Hero 区：紧扣“沟通翻译是用户最迫切需求”，设置最醒目的 AI语音转文字入口 -->
-      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-peach-100 via-white to-peach-200/70 border border-peach-200 p-7 sm:p-10 md:p-14 shadow-warm">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white/90 via-white/80 to-white/70 border border-white/90 p-7 sm:p-10 md:p-14 shadow-warm">
         <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-peach-300/30 blur-2xl pointer-events-none"></div>
         <div class="absolute -left-12 -bottom-16 w-56 h-56 rounded-full bg-peach-400/20 blur-2xl pointer-events-none"></div>
 
@@ -264,7 +266,7 @@
       </div>
 
       <!-- 草图三栏分栏资讯区：手语学习 | 社群文化 | 听障服务 -->
-      <div class="rounded-3xl bg-peach-300/45 border border-peach-300 p-5 sm:p-8 shadow-warm">
+      <div class="rounded-3xl bg-white/75 border border-white/90 p-5 sm:p-8 shadow-warm">
         <div class="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x-2 lg:divide-dashed divide-cocoa-800/30 gap-6 lg:gap-0">
 
           <!-- 左栏：手语学习（纯手语词典分步插图展示） -->
@@ -371,7 +373,7 @@
               <div class="space-y-3">
                 <div onclick="navigateTo('service-info')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
                   <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold">帮扶资讯 · 政策/就业</span>
+                    <span class="px-2 py-0.5 rounded-md bg-accent-100 text-accent-700 text-xs font-bold">帮扶资讯 · 政策/就业</span>
                     <span class="text-xs text-cocoa-700">官方直达</span>
                   </div>
                   <h3 class="font-bold text-cocoa-900 mt-1.5">残疾人两项补贴申领与无障碍友好岗位专场</h3>
@@ -380,7 +382,7 @@
 
                 <div onclick="navigateTo('service-connect')" class="cursor-pointer bg-white/95 hover:bg-white p-3.5 rounded-2xl shadow-sm border border-peach-200 transition hover:-translate-y-0.5">
                   <div class="flex items-center justify-between">
-                    <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">手语对接 · 豆包AI + 招募</span>
+                    <span class="px-2 py-0.5 rounded-md bg-accent-100 text-accent-700 text-xs font-bold">手语对接 · 豆包AI + 招募</span>
                     <span class="text-xs text-cocoa-700">期待加入</span>
                   </div>
                   <h3 class="font-bold text-cocoa-900 mt-1.5">一键连接豆包大模型辅助翻译 & 招募手语志愿者</h3>
@@ -530,8 +532,8 @@
           <h1 class="text-2xl sm:text-3xl font-black text-cocoa-900">听障无障碍服务大厅</h1>
           <p class="text-sm text-cocoa-700 mt-1">权威政策康复就业指南 · 豆包AI大模型手语对接与志愿者招募 · 实时语音转文字沟通助手</p>
         </div>
-        <div class="inline-flex flex-wrap p-1.5 rounded-2xl bg-peach-100 border border-peach-200 gap-1 self-start">
-          <button onclick="switchServiceSubTab('ai')" id="tab-serv-ai" class="px-4 py-2.5 rounded-xl font-bold text-sm transition bg-peach-500 text-white shadow-sm">
+        <div class="inline-flex flex-wrap p-1.5 rounded-2xl bg-accent-50 border border-accent-200 gap-1 self-start">
+          <button onclick="switchServiceSubTab('ai')" id="tab-serv-ai" class="px-4 py-2.5 rounded-xl font-bold text-sm transition bg-accent-500 text-white shadow-sm">
             <i class="fa-solid fa-microphone-lines mr-1.5"></i>AI语音转文字
           </button>
           <button onclick="switchServiceSubTab('connect')" id="tab-serv-connect" class="px-4 py-2.5 rounded-xl font-bold text-sm transition text-cocoa-800 hover:text-cocoa-900">
@@ -548,7 +550,7 @@
         <div class="bg-white rounded-3xl border border-peach-200 p-5 sm:p-8 shadow-warm space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-peach-100 pb-4">
             <div>
-              <span class="px-3 py-1 rounded-full bg-peach-100 text-peach-700 text-xs font-bold">实时无障碍双向沟通链路</span>
+              <span class="px-3 py-1 rounded-full bg-accent-100 text-accent-700 text-xs font-bold">实时无障碍双向沟通链路</span>
               <h2 class="text-xl sm:text-2xl font-black text-cocoa-900 mt-1">AI语音转文字 & 双向对话台</h2>
             </div>
             <div class="flex items-center gap-2">
@@ -562,17 +564,17 @@
           </div>
 
           <!-- 实时对话字幕流显示区 -->
-          <div id="ai-chat-stream" class="h-72 sm:h-80 overflow-y-auto rounded-2xl bg-peach-50/80 border border-peach-200 p-4 sm:p-6 space-y-4">
+          <div id="ai-chat-stream" class="h-72 sm:h-80 overflow-y-auto rounded-2xl bg-accent-50/80 border border-accent-200 p-4 sm:p-6 space-y-4">
             <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-full bg-peach-300 text-cocoa-900 font-bold flex items-center justify-center shrink-0 text-xs">健听</div>
+              <div class="w-9 h-9 rounded-full bg-accent-200 text-cocoa-900 font-bold flex items-center justify-center shrink-0 text-xs">健听</div>
               <div class="bg-white rounded-2xl rounded-tl-none p-3.5 shadow-sm border border-peach-200 max-w-xl">
                 <div class="text-xs text-cocoa-700 mb-1">健听人语音 · 实时转写</div>
                 <p class="text-base sm:text-lg font-bold text-cocoa-900">您好，请问您需要办理哪项业务？请出示一下身份证。</p>
               </div>
             </div>
             <div class="flex items-start justify-end gap-3">
-              <div class="bg-peach-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm max-w-xl">
-                <div class="text-xs text-peach-100 mb-1">我（听障用户） · 手语/文字转语音播报</div>
+              <div class="bg-accent-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm max-w-xl">
+                <div class="text-xs text-accent-100 mb-1">我（听障用户） · 手语/文字转语音播报</div>
                 <p class="text-base sm:text-lg font-bold">你好，我是听障人士，我想办理医保报销手续，谢谢。</p>
               </div>
               <div class="w-9 h-9 rounded-full bg-cocoa-900 text-white font-bold flex items-center justify-center shrink-0 text-xs">我</div>

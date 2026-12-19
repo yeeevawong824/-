@@ -150,13 +150,6 @@
       showToast(active ? '已开启大字号无障碍模式' : '已恢复标准字号');
     }
 
-    function toggleHighContrast() {
-      const body = document.body;
-      body.classList.toggle('high-contrast');
-      const active = body.classList.contains('high-contrast');
-      showToast(active ? '已开启高对比度无障碍显示' : '已恢复暖桃粉柔和主题');
-    }
-
     // ==================== 2. 手语词典逻辑（分步手势动作插图） ====================
     function renderCategoryButtons() {
       const container = document.getElementById('sign-category-filters');
@@ -744,7 +737,7 @@
         const btn = document.getElementById(`tab-serv-${key}`);
         if (key === tab) {
           view.classList.remove('hidden');
-          btn.className = 'px-4 py-2.5 rounded-xl font-bold text-sm transition bg-peach-500 text-white shadow-sm';
+          btn.className = 'px-4 py-2.5 rounded-xl font-bold text-sm transition bg-accent-500 text-white shadow-sm';
         } else {
           view.classList.add('hidden');
           btn.className = 'px-4 py-2.5 rounded-xl font-bold text-sm transition text-cocoa-800 hover:text-cocoa-900';
@@ -773,7 +766,7 @@
       if (role === 'hearing') {
         div.className = 'flex items-start gap-3';
         div.innerHTML = `
-          <div class="w-9 h-9 rounded-full bg-peach-300 text-cocoa-900 font-bold flex items-center justify-center shrink-0 text-xs">健听</div>
+          <div class="w-9 h-9 rounded-full bg-accent-200 text-cocoa-900 font-bold flex items-center justify-center shrink-0 text-xs">健听</div>
           <div class="bg-white rounded-2xl rounded-tl-none p-3.5 shadow-sm border border-peach-200 max-w-xl">
             <div class="text-xs text-cocoa-700 mb-1">健听人语音 · 实时转写</div>
             <p class="text-base sm:text-lg font-bold text-cocoa-900">${text}</p>
@@ -782,8 +775,8 @@
       } else {
         div.className = 'flex items-start justify-end gap-3';
         div.innerHTML = `
-          <div class="bg-peach-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm max-w-xl">
-            <div class="text-xs text-peach-100 mb-1">我（听障用户） · 语音朗读已播报</div>
+          <div class="bg-accent-500 text-white rounded-2xl rounded-tr-none p-3.5 shadow-sm max-w-xl">
+            <div class="text-xs text-accent-100 mb-1">我（听障用户） · 语音朗读已播报</div>
             <p class="text-base sm:text-lg font-bold">${text}</p>
           </div>
           <div class="w-9 h-9 rounded-full bg-cocoa-900 text-white font-bold flex items-center justify-center shrink-0 text-xs">我</div>
