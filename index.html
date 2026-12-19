@@ -73,7 +73,7 @@
     }
   </script>
 
-    <link rel="stylesheet" href="css/styles.css?v=20261220" />
+    <link rel="stylesheet" href="css/styles.css?v=20261220b" />
 
 </head>
 <body class="ui-mesh-bg min-h-screen flex flex-col selection:bg-peach-200 selection:text-cocoa-900">
@@ -232,8 +232,16 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
           <!-- 左：主标题 + slogan + 双入口 -->
           <div class="text-left space-y-5 sm:space-y-7">
-            <h1 class="hero-title-hover text-6xl sm:text-7xl md:text-8xl font-black text-cocoa-900 tracking-tight leading-none">
-              听见彼此
+            <h1 class="hero-title-svg-wrap text-6xl sm:text-7xl md:text-8xl font-black tracking-tight leading-none" aria-label="听见彼此">
+              <svg class="hero-title-svg" viewBox="0 0 460 130" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+                <defs>
+                  <linearGradient id="heroTitleGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop class="hs1" offset="0%" />
+                    <stop class="hs2" offset="100%" />
+                  </linearGradient>
+                </defs>
+                <text x="0" y="105" fill="url(#heroTitleGrad)" font-family="'Source Han Sans SC', sans-serif" font-weight="900" font-size="116" letter-spacing="-8">听见彼此</text>
+              </svg>
             </h1>
             <p class="text-2xl sm:text-3xl md:text-4xl font-black text-cocoa-900 leading-snug">
               让每一次沟通<br class="sm:hidden" />都被<span class="text-accent-500">温柔看见</span>

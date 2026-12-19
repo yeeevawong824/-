@@ -178,35 +178,28 @@
       color: transparent;
     }
 
-    /* ---------- Hero 大标题「听见彼此」：文字本身是渐变 ----------
+    /* ---------- Hero 大标题「听见彼此」：SVG 原生渐变文字 ----------
        默认两个色标都是深蓝（看着纯色，机制是渐变）；悬停时色值平滑过渡到蓝→橙。
-       单层文字 + background-clip:text，@property 注册颜色变量实现真正的渐变色过渡，
-       无遮罩、无裁切、无对齐问题。 */
-    @property --hero-c1 {
-      syntax: '<color>';
-      inherits: false;
-      initial-value: #1B2A3C;
+       SVG 原生渐变渲染，无 background-clip:text 的粗体字重影/裁切问题。 */
+    .hero-title-svg-wrap {
+      cursor: default;
+      line-height: 0;
     }
-    @property --hero-c2 {
-      syntax: '<color>';
-      inherits: false;
-      initial-value: #1B2A3C;
+    .hero-title-svg {
+      display: block;
+      height: 1em;
+      width: auto;
     }
-    .hero-title-hover {
-      --hero-c1: #1B2A3C;
-      --hero-c2: #1B2A3C;
-      background-image: linear-gradient(90deg, var(--hero-c1) 0%, var(--hero-c2) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-      transition: --hero-c1 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-                  --hero-c2 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    .hero-title-svg .hs1 {
+      stop-color: #1B2A3C;
+      transition: stop-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .hero-title-hover:hover {
-      --hero-c1: #066de3;
-      --hero-c2: #ff8022;
+    .hero-title-svg .hs2 {
+      stop-color: #1B2A3C;
+      transition: stop-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    .hero-title-svg-wrap:hover .hs1 { stop-color: #066de3; }
+    .hero-title-svg-wrap:hover .hs2 { stop-color: #ff8022; }
 
     /* ---------- 入场动画 ---------- */
     .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.16,1,.3,1); }
