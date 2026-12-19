@@ -179,38 +179,28 @@
     }
 
     /* ---------- Hero 大标题「听见彼此」：默认深蓝，悬停时渐变从左到右渐渐铺开 ----------
-       双层文字叠放：底层深蓝常驻，顶层渐变用 clip-path 遮罩从左向右擦除展开，
-       形成「渐渐变色」动画。旋转度 0 = 水平：#066de3（蓝）→ #ff8022（橙）。 */
+       单层文字（精准对齐）+ 双层背景：底层深蓝常驻，顶层渐变靠 background-size 展开。
+       旋转度 0 = 水平：#066de3（蓝）→ #ff8022（橙）。 */
     .hero-title-hover {
-      position: relative;
       display: inline-block;
       width: fit-content;
       cursor: default;
-    }
-    .hero-title-hover .hero-title-base {
-      position: relative;
-      z-index: 1;
-    }
-    .hero-title-hover .hero-title-gradient {
-      position: absolute;
-      left: 0;
-      top: 0;
-      z-index: 2;
-      white-space: nowrap;
-      background-image: linear-gradient(to right, #066de3 0%, #ff8022 100%);
+      color: #1B2A3C;
+      /* 两层背景：上层=渐变（初始宽度0），下层=深蓝（始终铺满） */
+      background-image:
+        linear-gradient(to right, #066de3 0%, #ff8022 100%),
+        linear-gradient(to right, #1B2A3C 0%, #1B2A3C 100%);
+      background-repeat: no-repeat;
+      background-size: 0% 100%, 100% 100%;
+      background-position: left top, left top;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      color: transparent;
-      /* 初始遮罩：完全裁掉（从右侧 100% 处开始），悬停时擦除到 0 展开 */
-      clip-path: inset(0 100% 0 0);
-      -webkit-clip-path: inset(0 100% 0 0);
-      transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-      -webkit-transition: -webkit-clip-path 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: background-size 0.7s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .hero-title-hover:hover .hero-title-gradient {
-      clip-path: inset(0 0 0 0);
-      -webkit-clip-path: inset(0 0 0 0);
+    .hero-title-hover:hover {
+      /* 渐变层宽度 0 → 100%，从左到右铺满；深蓝层保持铺满做底 */
+      background-size: 100% 100%, 100% 100%;
     }
 
     /* ---------- 入场动画 ---------- */
