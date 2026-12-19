@@ -511,10 +511,16 @@
             <button onclick="filterForumTopic('助听设备')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">助听设备测评</button>
             <button onclick="filterForumTopic('手语打卡')" class="forum-tag-btn px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-peach-50 text-cocoa-800 hover:bg-peach-100">手语打卡</button>
           </div>
-          <button onclick="openNewPostModal()" class="px-5 py-2.5 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-warm transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>发布新帖子</span>
-          </button>
+          <div class="flex items-center gap-2.5">
+            <button onclick="rerollIdentity()" title="重新随机一个匿名昵称" class="px-4 py-2.5 rounded-2xl bg-white hover:bg-peach-50 text-peach-700 font-bold text-sm border border-peach-300 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-shuffle"></i>
+              <span>换个身份</span>
+            </button>
+            <button onclick="openNewPostModal()" class="px-5 py-2.5 rounded-2xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shadow-warm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>发布新帖子</span>
+            </button>
+          </div>
         </div>
 
         <!-- 帖子列表（初始为空状态，发布后支持点击进入评论叠楼） -->

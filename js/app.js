@@ -9,6 +9,55 @@
     // 数据库活动的 id 从 1 开始，会与内置活动 id=1 冲突，统一加偏移量区分
     const DB_ACTIVITY_ID_OFFSET = 1000000;
 
+    // ==================== 匿名身份：xxx的小耳 ====================
+    const XIAOER_WORDS = [
+      '温柔', '慢热', '爱发呆', '橘子汽水', '今天也想说话', '糯米团', '烤红薯',
+      '第一次来', '胆小', '倔强', '好奇', '爱笑', '路痴', '贪睡', '细心',
+      '怕生', '话少', '心软', '乐观', '佛系', '认真', '迷糊', '想家', '熬夜',
+      '晒太阳', '听歌', '养猫', '迟到', '数星星', '写在日记里'
+    ];
+    const XIAOER_AVATAR_COLORS = [
+      'bg-peach-300 text-cocoa-900',
+      'bg-amber-200 text-cocoa-900',
+      'bg-orange-200 text-cocoa-900',
+      'bg-rose-200 text-cocoa-900'
+    ];
+    const IDENTITY_STORAGE_KEY = 'tj_xiaoer_identity';
+
+    function generateNewIdentity() {
+      const word = XIAOER_WORDS[Math.floor(Math.random() * XIAOER_WORDS.length)];
+      const num = 1000 + Math.floor(Math.random() * 9000);
+      const identity = {
+        name: `${word}的小耳 #${num}`,
+        avatar: word.charAt(0),
+        color: XIAOER_AVATAR_COLORS[Math.floor(Math.random() * XIAOER_AVATAR_COLORS.length)]
+      };
+      try { localStorage.setItem(IDENTITY_STORAGE_KEY, JSON.stringify(identity)); } catch (e) {}
+      return identity;
+    }
+
+    function getMyIdentity() {
+      try {
+        const raw = localStorage.getItem(IDENTITY_STORAGE_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && obj.name) return obj;
+        }
+      } catch (e) {}
+      return generateNewIdentity();
+    }
+
+    function rerollIdentity() {
+      const next = generateNewIdentity();
+      showToast(`你的新身份是「${next.name}」，之后的帖子会用这个身份`, 'success');
+    }
+
+    function avatarColorClass(seed) {
+      let h = 0;
+      for (const ch of String(seed || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return XIAOER_AVATAR_COLORS[h % XIAOER_AVATAR_COLORS.length];
+    }
+
     let isRecognizing = false;
     let recognition = null;
     let signCameraStream = null;
@@ -569,7 +618,7 @@
         <div onclick="openPostDetailModal(${post.id})" class="cursor-pointer bg-white rounded-3xl border border-peach-200 p-5 sm:p-6 shadow-sm hover:shadow-warm transition space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-peach-300 text-cocoa-900 font-bold text-xs flex items-center justify-center">${post.avatar}</div>
+              <div class="w-8 h-8 rounded-full ${avatarColorClass(post.avatar)} font-bold text-xs flex items-center justify-center">${post.avatar}</div>
               <span class="font-bold text-sm text-cocoa-900">${post.author}</span>
               <span class="text-xs text-cocoa-700">· ${post.time}</span>
             </div>
@@ -629,6 +678,10 @@
               <span id="reply-quote-text">${replyQuote || ''}</span>
               <button type="button" onclick="clearReplyQuote()" class="text-cocoa-800 hover:text-black">取消引用</button>
             </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-cocoa-700">以 <strong class="text-cocoa-900">${getMyIdentity().name}</strong> 的身份回复</span>
+              <button type="button" onclick="rerollIdentity(); openPostDetailModal(${post.id}, ${replyQuote ? `'${replyQuote.replace(/'/g, '')}'` : 'null'})" class="text-peach-700 font-bold hover:underline">换一个</button>
+            </div>
             <div class="flex gap-2">
               <input type="text" id="reply-input-text" required placeholder="写下你的温暖回应，一起叠楼交流..." class="flex-1 px-4 py-2.5 rounded-xl bg-peach-50 border border-peach-200 text-sm focus:outline-none focus:border-peach-500" />
               <button type="submit" class="px-5 py-2.5 rounded-xl bg-peach-500 hover:bg-peach-600 text-white font-bold text-sm shrink-0">
@@ -666,7 +719,8 @@
       const post = FORUM_POSTS.find(p => p.id === postId);
       if (post) {
         const floor = post.replies.length + 1;
-        const res = await TJDB.submitReply(postId, floor, '我（社群伙伴）', text, activeReplyQuote);
+        const my = getMyIdentity();
+        const res = await TJDB.submitReply(postId, floor, my.name, text, activeReplyQuote);
         if (!res.ok) {
           showToast('回复发布失败：' + res.error);
           return;
@@ -675,7 +729,7 @@
         activeReplyQuote = null;
         post.replies.push({
           floor,
-          author: '我（社群伙伴）',
+          author: my.name,
           time: '刚刚',
           text,
           quote
@@ -687,8 +741,19 @@
     }
 
     function openNewPostModal() {
+      const my = getMyIdentity();
       openModal(`
         <form onsubmit="submitNewPost(event)" class="space-y-4">
+          <div class="flex items-center justify-between gap-3 bg-peach-50 border border-peach-200 rounded-2xl px-4 py-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full ${avatarColorClass(my.avatar)} font-bold text-xs flex items-center justify-center">${my.avatar}</div>
+              <div>
+                <div class="text-[11px] text-cocoa-700">当前身份</div>
+                <div class="font-black text-sm text-cocoa-900">${my.name}</div>
+              </div>
+            </div>
+            <button type="button" onclick="rerollIdentity(); openNewPostModal()" class="text-xs font-bold text-peach-700 hover:underline whitespace-nowrap">换一个</button>
+          </div>
           <h2 class="text-2xl font-black text-cocoa-900">发布新帖子到社群小组</h2>
           <div>
             <label class="block text-xs font-bold text-cocoa-900 mb-1">选择话题分类</label>
@@ -719,7 +784,8 @@
       const topic = document.getElementById('new-post-topic').value;
       const title = document.getElementById('new-post-title').value.trim();
       const content = document.getElementById('new-post-content').value.trim();
-      const res = await TJDB.submitPost(topic, '我（社群伙伴）', '我', title, content);
+      const my = getMyIdentity();
+      const res = await TJDB.submitPost(topic, my.name, my.avatar, title, content);
       closeModal();
       if (!res.ok) {
         showToast('发帖失败：' + res.error + '（若未配置数据库，请检查 js/config.js）');
@@ -728,8 +794,8 @@
       FORUM_POSTS.unshift({
         id: res.data?.[0]?.id || Date.now(),
         topic,
-        author: '我（社群伙伴）',
-        avatar: '我',
+        author: my.name,
+        avatar: my.avatar,
         time: '刚刚',
         title,
         content,
