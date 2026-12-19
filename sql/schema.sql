@@ -83,6 +83,17 @@ create table if not exists public.job_applications (
 );
 
 -- ============================================================
+-- 基础表权限（GRANT）
+-- 新建 Supabase 项目默认不授予表权限，必须显式授予，否则所有读写都会被拒绝
+-- 具体能看/能改哪些行，由下面的 RLS 策略进一步控制
+-- ============================================================
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to anon, authenticated;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated;
+
+-- ============================================================
 -- 行级安全策略（RLS）
 -- 原则：
 --   * 所有表都允许访客(anon)新增记录 —— 这样用户能提交信息
