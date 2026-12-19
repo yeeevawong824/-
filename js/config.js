@@ -1,10 +1,10 @@
 // ============================================================
-// 配置文件：把下面两个占位符替换成你自己 Supabase 项目的凭证
+// 配置文件：Supabase 项目凭证
 // 获取位置：Supabase 控制台 → Project Settings → API
-//   SUPABASE_URL  → Project URL
-//   SUPABASE_ANON_KEY → anon / public key（这是公开密钥，可放前端）
+//   SUPABASE_URL       → Project URL
+//   SUPABASE_ANON_KEY  → Publishable key（sb_publishable_...，公开密钥可放前端）
 // ============================================================
 window.APP_CONFIG = {
-  SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR_ANON_PUBLIC_KEY'
+  SUPABASE_URL: 'https://svivkrwhbuzbeqmxikxq.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_gMd-NJxV4u7KmdSFDVaaVw_5EGFvT2L'
 };
